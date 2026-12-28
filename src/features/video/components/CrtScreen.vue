@@ -2,6 +2,9 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 
 import CrtScanlines from '@/components/crt/CrtScanlines.vue'
+import { theme } from '@/composables/useTheme'
+
+import { tvStatic } from '../art/tvPalettes'
 
 const props = defineProps<{ noise?: boolean; powering?: boolean; tuning?: boolean }>()
 
@@ -20,13 +23,14 @@ watch(
 function drawNoise() {
   const c = canvas.value
   if (!c) return
+  const [r, gr, b] = tvStatic[theme.value]
   const g = c.getContext('2d')!
   const img = g.createImageData(c.width, c.height)
   for (let i = 0; i < img.data.length; i += 4) {
     const v = Math.random() * 200
-    img.data[i] = v
-    img.data[i + 1] = v * 1.05
-    img.data[i + 2] = v * 1.1
+    img.data[i] = v * r
+    img.data[i + 1] = v * gr
+    img.data[i + 2] = v * b
     img.data[i + 3] = 255
   }
   g.putImageData(img, 0, 0)

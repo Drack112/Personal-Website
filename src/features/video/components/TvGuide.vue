@@ -16,7 +16,7 @@ watch([() => props.active, () => props.category.id], () => {
 </script>
 
 <template>
-  <aside class="guide-col">
+  <aside class="guide-col framed">
     <h3 class="pixel guide-head"><span class="nf">{{ nf.clock }}</span> TV GUIDE</h3>
     <ol ref="list" class="guide">
       <li v-for="(it, i) in category.items" :key="it.screen.key">
@@ -35,6 +35,7 @@ watch([() => props.active, () => props.category.id], () => {
 
 <style scoped>
 .guide-col {
+  position: relative;
   display: flex;
   flex-direction: column;
   margin-top: calc(var(--tv-w) * 44 / 256);
@@ -44,7 +45,7 @@ watch([() => props.active, () => props.category.id], () => {
   background: color-mix(in srgb, var(--ink) 88%, transparent);
   box-shadow:
     0 0 0 3px var(--ink),
-    inset 0 0 0 3px var(--green-hi),
+    var(--frame),
     8px 8px 0 3px rgba(0, 0, 0, 0.35);
 }
 
@@ -53,6 +54,7 @@ watch([() => props.active, () => props.category.id], () => {
   align-items: center;
   gap: 0.5rem;
   margin: 0.2rem 0 0.8rem;
+  padding-left: calc(var(--frame-gap) - 0.75rem);
   font-size: 0.6rem;
   color: var(--gold);
 }

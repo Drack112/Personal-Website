@@ -22,12 +22,10 @@ const category = computed(() => categories.value[catIndex.value]!)
 const itemIndex = ref(0)
 const current = computed(() => category.value.items[itemIndex.value] ?? category.value.items[0]!)
 const playing = ref(false)
-const powered = ref(false)
 
 watch(catIndex, () => (itemIndex.value = 0))
-watch([current, playing, powered], ([item, isPlaying, isOn]) => {
-  if (!item.theme || !isOn) setTheme('original')
-  else if (isPlaying) setTheme(item.theme)
+watch([current, playing], ([item, isPlaying]) => {
+  if (item.theme && isPlaying) setTheme(item.theme)
 })
 watch(() => route.query.play, () => nextTick(autoplay))
 
@@ -88,10 +86,7 @@ onMounted(() => {
   window.addEventListener('keydown', onKey)
   autoplay()
 })
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKey)
-  setTheme('original')
-})
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
@@ -107,7 +102,7 @@ onBeforeUnmount(() => {
 
     <div class="layout">
       <section class="screen-col" aria-live="polite">
-        <CrtTv ref="crt" :item="current.screen" @step="step" @playing="playing = $event" @power="powered = $event" />
+        <CrtTv ref="crt" :item="current.screen" @step="step" @playing="playing = $event" />
       </section>
 
       <TvGuide :category="category" :active="itemIndex" @select="setItem" />

@@ -71,7 +71,7 @@ const fixed: Category[] = [
     id: "malice-mizer",
     group: "MUSIC",
     title: "MALICE MIZER",
-    subtitle: "gothic mix · the whole site changes theme while it plays",
+    subtitle: "gothic mix",
     icon: nf.music,
     link: maliceMizerMix.url,
     linkLabel: "youtube",

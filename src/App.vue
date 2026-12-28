@@ -17,7 +17,7 @@ const booting = computed(() => route.name === 'boot')
 </script>
 
 <template>
-  <BackgroundFx :accent="route.meta.accent" />
+  <BackgroundFx :accent="route.meta.accent" :spotlight="route.name === 'menu'" />
   <TopBar v-if="!booting" />
   <main class="stage" :class="{ booting }">
     <RouterView v-slot="{ Component, route: r }">

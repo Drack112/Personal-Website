@@ -5,6 +5,7 @@ import PixelCanvas from '@/components/pixel/PixelCanvas.vue'
 import BevelButton from '@/components/ui/BevelButton.vue'
 import { useClock } from '@/composables/useClock'
 import { sfx } from '@/composables/useSound'
+import { theme } from '@/composables/useTheme'
 import { place, type Pixels } from '@/lib/pixel'
 import { nf } from '@/data/icons'
 import { embedUrl } from '@/data/tokusato'
@@ -20,7 +21,7 @@ const BEZEL_OVERLAP = 1
 const AV_CHANNEL = 'AU'
 
 const props = defineProps<{ item: ScreenItem }>()
-const emit = defineEmits<{ step: [number]; playing: [boolean]; power: [boolean] }>()
+const emit = defineEmits<{ step: [number]; playing: [boolean] }>()
 
 const now = useClock()
 const frame = ref<HTMLIFrameElement>()
@@ -71,10 +72,10 @@ watch(
   },
 )
 watch(playing, (v) => emit('playing', v))
-watch(on, (v) => emit('power', v))
 
 function draw(p: Pixels, t: number) {
   drawTv(p, t, {
+    theme: theme.value,
     on: on.value,
     powering: powering.value,
     switching: tuning.value,
@@ -239,7 +240,7 @@ defineExpose({ tune: step, power, turnOn })
   white-space: nowrap;
   box-shadow:
     0 0 0 3px var(--ink),
-    inset 3px 3px 0 #fffbc4,
+    inset 3px 3px 0 color-mix(in srgb, var(--gold) 45%, white),
     inset -3px -3px 0 var(--orange),
     6px 6px 0 3px rgba(0, 0, 0, 0.45);
 }
