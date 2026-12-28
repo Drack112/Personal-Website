@@ -14,7 +14,7 @@ function close() {
 </script>
 
 <template>
-  <section class="win" :style="{ '--accent': accent }">
+  <section class="win framed" :style="{ '--accent': accent }">
     <header class="bar">
       <span v-if="icon" class="nf ico">{{ icon }}</span>
       <h2 class="title pixel">{{ title }}</h2>
@@ -33,18 +33,18 @@ function close() {
   background: color-mix(in srgb, var(--ink) 92%, transparent);
   box-shadow:
     0 0 0 3px var(--ink),
-    inset 0 0 0 3px var(--green-hi),
+    var(--frame),
     inset 0 0 0 6px var(--green-lo),
     8px 8px 0 3px rgba(0, 0, 0, 0.35);
   animation: power-on 0.32s steps(6) both;
-  backdrop-filter: blur(2px);
+  backdrop-filter: var(--win-blur);
 }
 
 .bar {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.55rem 0.75rem;
+  padding: 0.55rem var(--frame-gap);
   background: linear-gradient(90deg, var(--green-lo), var(--green) 60%, var(--green-hi));
   border-bottom: 3px solid var(--ink);
   box-shadow: inset 0 -3px 0 var(--accent);
