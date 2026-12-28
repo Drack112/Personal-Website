@@ -29,7 +29,7 @@ const router = createRouter({
       path: '/menu',
       name: 'menu',
       component: MenuView,
-      meta: { title: 'MAIN MENU', accent: '#A9DC88', hints: [{ button: '□', key: '`', label: 'Terminal' }, { button: '△', key: '↑↓', label: 'Move' }, enter] },
+      meta: { title: 'MAIN MENU', accent: 'var(--lime)', hints: [{ button: '□', key: '`', label: 'Terminal' }, { button: '△', key: '↑↓', label: 'Move' }, enter] },
     },
     {
       path: '/memory-card/:slot?',
@@ -37,7 +37,7 @@ const router = createRouter({
       component: () => import('@/features/memory-card/MemoryCardView.vue'),
       meta: {
         title: 'MEMORY CARD',
-        accent: '#A9DC88',
+        accent: 'var(--lime)',
         hints: [{ button: '□', key: 'Tab', label: 'Switch card' }, { button: '△', key: '←↑→↓', label: 'Move' }, { ...enter, label: 'Load save' }, back],
       },
     },
@@ -45,13 +45,13 @@ const router = createRouter({
       path: '/system/:tab?',
       name: 'system',
       component: () => import('@/features/system/SystemView.vue'),
-      meta: { title: 'SYSTEM CONFIGURATION', accent: '#FEF274', hints: [{ button: '□', key: '1-4', label: 'Tabs' }, back] },
+      meta: { title: 'SYSTEM CONFIGURATION', accent: 'var(--gold)', hints: [{ button: '□', key: '1-4', label: 'Tabs' }, back] },
     },
     {
       path: '/music',
       name: 'music',
       component: () => import('@/features/music/MusicView.vue'),
-      meta: { title: 'MUSIC', accent: '#CB6E1B', hints: [back] },
+      meta: { title: 'MUSIC', accent: 'var(--orange)', hints: [back] },
     },
     {
       path: '/video/:cat?',
@@ -59,7 +59,7 @@ const router = createRouter({
       component: () => import('@/features/video/VideoView.vue'),
       meta: {
         title: 'VIDEO',
-        accent: '#F3EBD3',
+        accent: 'var(--cream)',
         hints: [{ button: '□', key: '↑↓', label: 'Category' }, { button: '△', key: '←→', label: 'Episode' }, { button: '✕', key: 'P', label: 'Power' }, back],
       },
     },
