@@ -105,130 +105,60 @@ const tv: MiniSkin = {
 
 const R = {
   line: '#050607',
-  body0: '#0d1011',
-  body1: '#171c1d',
-  body2: '#232a2b',
-  body3: '#3a4443',
-  body4: '#64706d',
-  eye0: '#4a0508',
-  eye1: '#94090f',
-  eye2: '#dc1a1c',
-  eye3: '#ff6a4a',
-  eye4: '#ffc9a8',
-  stripeR: '#c4181b',
-  stripeY: '#e8b824',
-  metal0: '#555c5e',
-  metal1: '#8d9698',
-  metal2: '#c8cfd0',
-  metal3: '#f4f7f7',
+  body0: '#0c0f10',
+  body1: '#191e1f',
+  body2: '#2a3132',
+  body3: '#465050',
+  metal: '#8d9698',
+  white: '#f1f4f4',
+  redOff: '#6d0c10',
+  red: '#d11a1e',
+  redHi: '#ff7a5c',
+  yellow: '#e8b824',
   led: '#ff3b30',
   ledGhost: '#2a0a09',
 }
 
-function eye(p: Pixels, cx: number, cy: number, side: 1 | -1, lit: number) {
-  for (let y = -13; y <= 13; y++) {
-    for (let x = -21; x <= 21; x++) {
-      const u = x * side
-      const yy = y - u * 0.28
-      const d = (u / 20) ** 2 + (yy / (u > 0 ? 10.5 : 8.5)) ** 2
-      if (d > 1.18) continue
-      if (d > 0.94) {
-        p.px(cx + x, cy + y, d > 1.06 ? R.line : R.metal0)
-        continue
-      }
-      // facets of the compound eye
-      const seam = (y & 3) === 0 || ((x + ((y >> 2) & 1) * 2) & 3) === 0
-      const v = (seam ? 0 : 1) + (yy < -2 ? 1 : 0) + lit - (d > 0.6 ? 1 : 0)
-      p.px(cx + x, cy + y, [R.eye0, R.eye1, R.eye2, R.eye3][Math.max(0, Math.min(3, v))]!)
-    }
-  }
-  p.rect(cx - 8 * side - 2, cy - 6, 4, 1, R.eye4)
-  p.rect(cx - 8 * side - 3, cy - 5, 2, 1, R.eye4)
-}
-
-/** Kamen Rider Black: helmet on top, belt with the King Stone below */
+/** Kamen Rider Black: a plain black set with his eyes, antennae and red-yellow trim */
 const rider: MiniSkin = {
-  w: 164,
-  h: 178,
-  screen: { x: 14, y: 44, w: 136, h: 102 },
+  w: 160,
+  h: 162,
+  screen: { x: 12, y: 36, w: 136, h: 102 },
+  title: { x: 38, y: 24, w: 82, h: 9 },
   keys: {
-    prev: { x: 50, y: 158, w: 15, h: 11 },
-    play: { x: 70, y: 151, w: 25, h: 25 },
-    next: { x: 100, y: 158, w: 15, h: 11 },
-    tv: { x: 122, y: 158, w: 14, h: 11 },
-    close: { x: 140, y: 158, w: 14, h: 11 },
+    prev: { x: 56, y: 145, w: 15, h: 11 },
+    play: { x: 73, y: 145, w: 19, h: 11 },
+    next: { x: 94, y: 145, w: 15, h: 11 },
+    tv: { x: 124, y: 23, w: 12, h: 10 },
+    close: { x: 138, y: 23, w: 12, h: 10 },
   },
-  draw(p, t, s) {
-    const beat = s.playing ? (Math.sin(t * 3.2) > 0.55 ? 1 : 0) : -1
-
+  draw(p, _t, s) {
     for (const side of [-1, 1] as const) {
-      p.curve(82 + side * 9, 13, 82 + side * 16, 2, 82 + side * 38, 1, R.line)
-      p.curve(82 + side * 9, 12, 82 + side * 16, 1, 82 + side * 38, 0, R.metal1)
-      p.curve(82 + side * 8, 13, 82 + side * 15, 2, 82 + side * 34, 1, R.metal0)
+      const at = (x: number) => 80 + side * x
+      p.curve(at(5), 18, at(8), 5, at(24), 2, R.line)
+      p.curve(at(4), 18, at(7), 4, at(24), 1, R.metal)
+      // the casing drawn next hides the lower half of each eye
+      p.disc(at(34), 20, 13, R.line)
+      p.disc(at(34), 20, 12, s.playing ? R.red : R.redOff)
+      p.rect(at(34) - 5, 11, 5, 2, s.playing ? R.redHi : R.red)
     }
-    p.rrect(28, 7, 108, 50, 22, R.line)
-    p.rrect(29, 8, 106, 50, 21, R.body3)
-    p.rrect(30, 9, 104, 50, 21, R.body1)
-    p.hline(62, 9, 40, R.body4)
 
-    p.panel(4, 38, 156, 116, 6, R.body1, R.body3, R.body0, R.line)
-    p.dither(6, 130, 152, 22, R.body0, 2)
-    for (const x of [6, 154]) {
-      p.vline(x, 60, 74, R.stripeR)
-      p.vline(x + 1, 60, 74, R.stripeY)
-      p.vline(x + 2, 60, 74, R.stripeR)
-      for (const y of [72, 97, 122]) p.rect(x, y, 3, 2, R.line)
-    }
-    p.rrect(11, 41, 142, 108, 5, R.line)
-    p.rrect(12, 42, 140, 106, 5, s.playing ? '#2c0b0b' : R.body0)
+    p.panel(2, 18, 156, 142, 7, R.body1, R.body3, R.body0, R.line)
+    p.rrect(10, 34, 140, 106, 5, R.line)
     p.rrect(this.screen.x, this.screen.y, this.screen.w, this.screen.h, 5, null)
+    p.text(12, 25, s.label.replace(/\s/g, '').slice(0, 6), R.led)
 
-    eye(p, 53, 25, -1, beat)
-    eye(p, 111, 25, 1, beat)
-    p.rect(79, 9, 7, 13, R.line)
-    p.rect(80, 10, 5, 11, R.metal0)
-    p.vline(81, 10, 11, R.metal2)
-    p.rect(81, 13, 3, 4, s.playing ? R.eye3 : R.eye1)
-    const label = s.label.replace(/\s/g, '').slice(0, 5)
-    const lw = label.length * 4 - 1
-    p.rect(80 - (lw >> 1), 28, lw + 6, 9, R.line)
-    p.text(83 - (lw >> 1), 30, label, R.led)
+    p.hline(10, 141, 140, R.red)
+    p.hline(10, 142, 140, R.yellow)
+    p.segText(12, 147, clock(s.time), 5, 7, R.led, R.ledGhost)
+    p.rect(114, 149, 36, 3, R.line)
+    p.rect(114, 149, Math.round(36 * s.progress), 3, R.yellow)
 
-    p.rrect(1, 153, 162, 21, 4, R.line)
-    p.rrect(2, 154, 160, 19, 3, R.metal0)
-    p.rect(4, 155, 156, 1, R.metal2)
-    p.rrect(4, 157, 156, 13, 2, R.body0)
-    p.hline(4, 171, 156, R.metal1)
-    p.hline(4, 171, Math.round(156 * s.progress), R.led)
-    p.segText(10, 160, clock(s.time), 5, 7, R.led, R.ledGhost)
-
-    const { x, y } = this.keys.play
-    const cx = x + 12
-    const cy = y + 12
-    p.disc(cx, cy, 13, R.line)
-    p.disc(cx, cy, 12, R.metal1)
-    p.ring(cx, cy, 12, R.metal3)
-    p.disc(cx, cy, 10, R.line)
-    p.disc(cx, cy, 9, R.eye0)
-    // the stone spins while the video runs
-    const spin = s.playing ? t * 5 : 0.6
-    for (let r = 2; r <= 8; r++) {
-      for (let k = 0; k < 6; k++) {
-        const a = spin + (k * Math.PI) / 3 + r * 0.16
-        const dx = Math.round(Math.cos(a) * r)
-        const dy = Math.round(Math.sin(a) * r)
-        p.rect(cx + dx, cy + dy, 2, 2, r > 6 ? R.eye1 : R.eye2)
-      }
-    }
-    p.disc(cx, cy, 5, s.pressed === 'play' ? R.eye1 : R.eye2)
-    p.px(cx - 4, cy - 4, R.eye4)
-    p.sprite(s.playing ? cx - 2 : cx - 1, cy - 2, icons[s.playing ? 'pause' : 'play'], R.metal3)
-
-    for (const k of ['prev', 'next', 'tv', 'close'] as const) {
-      const r = this.keys[k]
+    for (const [k, r] of Object.entries(this.keys) as [MiniKey, Rect][]) {
       const down = s.pressed === k
-      p.panel(r.x, r.y, r.w, r.h, 2, R.body2, down ? R.body0 : R.body4, R.line, R.line)
-      icon(p, r, k, R.metal2, down ? 1 : 0)
+      const main = k === 'play'
+      p.rrect(r.x, r.y, r.w, r.h, 2, main ? (down ? R.redOff : R.red) : down ? R.body0 : R.body2)
+      icon(p, r, main && s.playing ? 'pause' : k, R.white, down ? 1 : 0)
     }
   },
 }
