@@ -34,6 +34,8 @@ export interface Shape {
 export interface ThemeSpec {
   name: string;
   noise: readonly [number, number, number];
+  /** how the screen is taken over on the way in; TV static when missing */
+  shift?: "bats" | "claws";
   /** drawn over the default grid */
   sprite?: string;
   /** replaces the whole default background */
@@ -79,6 +81,7 @@ export const themes: Record<Theme, ThemeSpec> = {
   mizer: {
     name: "GOTHIC",
     noise: [1.2, 0.62, 0.74],
+    shift: "bats",
     scene: vampireHall,
     pad: { "△": eye, "○": vampire, "✕": rose, "□": candle },
     badge: rose,
@@ -96,6 +99,7 @@ export const themes: Record<Theme, ThemeSpec> = {
   drones: {
     name: "DRONES",
     noise: [0.95, 0.75, 1.25],
+    shift: "claws",
     scene: copperNine,
     pad: { "△": solver, "○": visor, "✕": hunt, "□": battery },
     badge: battery,

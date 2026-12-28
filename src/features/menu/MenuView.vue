@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useGithub } from '@/composables/useGithub'
 import { useMenuNav } from '@/composables/useMenuNav'
 import { sfx } from '@/composables/useSound'
+import { menuPick } from '@/composables/useUi'
 import { nf } from '@/data/icons'
 import { experience, profile } from '@/data/profile'
 
@@ -52,6 +53,8 @@ const items = computed(() => [
     meta: 'Little goodies',
   },
 ])
+
+watch(nav.index, (i) => (menuPick.value = i))
 
 const active = computed(() => items.value[nav.index.value]!)
 

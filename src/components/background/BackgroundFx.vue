@@ -12,7 +12,8 @@ const props = withDefaults(defineProps<{ accent?: string; spotlight?: boolean }>
 
 <template>
   <div class="bg-fx" :style="{ '--accent': props.accent }" aria-hidden="true">
-    <SceneRoom v-if="themes[theme].scene" :scene="themes[theme].scene!" :lit="spotlight" />
+    <!-- keyed: a reused room would keep the old walk clock under a new camera -->
+    <SceneRoom v-if="themes[theme].scene" :key="theme" :scene="themes[theme].scene!" :lit="spotlight" />
     <template v-else>
       <div class="fog" />
       <HorizonSprite />

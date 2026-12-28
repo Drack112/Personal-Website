@@ -1,15 +1,19 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
 
-import { shifting } from '@/composables/useTheme'
+import { SHIFT_MS, shifting } from '@/composables/useTheme'
 import { themes, type Theme } from '@/data/themes'
 import { pick, rand } from '@/lib/random'
+
+import { shiftArt, type ShiftPainter } from './shiftArt'
 
 const BURST = 26
 
 const canvas = ref<HTMLCanvasElement>()
 let tint = themes.original.noise
 let raf = 0
+let painter: ShiftPainter | null = null
+let began = 0
 
 const burst = (name: Theme) =>
   Array.from({ length: BURST }, () => ({
@@ -27,13 +31,29 @@ const pieces = ref<ReturnType<typeof burst>>([])
 watch(shifting, (next) => {
   if (!next) return
   tint = themes[next].noise
-  pieces.value = burst(next)
+  const art = themes[next].shift
+  painter = art ? shiftArt[art]() : null
+  pieces.value = art ? [] : burst(next)
+  began = performance.now()
 })
 
 watch(canvas, (c) => {
   cancelAnimationFrame(raf)
-  if (c) raf = requestAnimationFrame(paint)
+  if (c) raf = requestAnimationFrame(painter ? sweep : paint)
 })
+
+function sweep() {
+  const c = canvas.value
+  if (!c || !painter) return
+  // big pixels on any screen shape
+  const px = Math.max(1, Math.min(innerWidth, innerHeight) / 180)
+  const [w, h] = [Math.ceil(innerWidth / px), Math.ceil(innerHeight / px)]
+  if (c.width !== w || c.height !== h) Object.assign(c, { width: w, height: h })
+  const g = c.getContext('2d')!
+  g.clearRect(0, 0, w, h)
+  painter(g, w, h, Math.min(1, (performance.now() - began) / SHIFT_MS))
+  raf = requestAnimationFrame(sweep)
+}
 
 function paint() {
   const c = canvas.value
@@ -56,7 +76,10 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 
 <template>
   <Transition name="shift">
-    <div v-if="shifting" class="shift" aria-hidden="true">
+    <div v-if="shifting && themes[shifting].shift" :key="shifting" class="shift painted" aria-hidden="true">
+      <canvas ref="canvas" />
+    </div>
+    <div v-else-if="shifting" key="static" class="shift" aria-hidden="true">
       <canvas ref="canvas" width="192" height="108" class="noise" />
       <i class="band" />
       <span v-for="(p, i) in pieces" :key="i" class="piece" :style="p.style" v-html="p.svg" />
@@ -71,6 +94,12 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   z-index: 75;
   overflow: hidden;
   pointer-events: none;
+}
+
+.painted canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
 }
 
 .noise {

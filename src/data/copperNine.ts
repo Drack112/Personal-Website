@@ -9,9 +9,11 @@ import spire from '@/assets/drones/spire.png'
 import vFly from '@/assets/drones/v-fly.png'
 import vIdle from '@/assets/drones/v-idle.png'
 import vLand from '@/assets/drones/v-land.png'
+import vRest from '@/assets/drones/v-rest.png'
 import vRise from '@/assets/drones/v-rise.png'
 import vSit from '@/assets/drones/v-sit.png'
 import vSlash from '@/assets/drones/v-slash.png'
+import vTwirl from '@/assets/drones/v-twirl.png'
 import vWalk from '@/assets/drones/v-walk.png'
 
 import type { Scene } from './vampireHall'
@@ -25,6 +27,8 @@ const rise = { src: vRise, w: 138, h: 126, frames: 4, seconds: 0.5, axis: 71 }
 const fly = { src: vFly, w: 109, h: 88, frames: 8, seconds: 0.64, axis: 85, lift: 14 }
 const land = { src: vLand, w: 136, h: 84, frames: 4, seconds: 0.5, axis: 72 }
 const slash = { src: vSlash, w: 133, h: 60, frames: 12, seconds: 1.2, axis: 62 }
+const twirl = { src: vTwirl, w: 122, h: 64, frames: 15, seconds: 1.8, axis: 80 }
+const rest = { src: vRest, w: 62, h: 49, frames: 10, seconds: 3, axis: 43 }
 
 export const copperNine: Scene = {
   layers: [
@@ -54,13 +58,16 @@ export const copperNine: Scene = {
       // 480px in 8s: the ground moves as far as her planted foot does
       { pose: walk, lasts: 8, move: 'out' },
       { pose: sit, lasts: 3.6 },
-      { pose: rise, lasts: 0.5, flip: true },
-      { pose: fly, lasts: 7, move: 'back', flip: true },
-      { pose: land, lasts: 0.5, flip: true },
+      { pose: rise, lasts: 0.5, flip: true, air: true },
+      { pose: fly, lasts: 7, move: 'back', flip: true, air: true },
+      { pose: land, lasts: 0.5, flip: true, air: true },
       { pose: idle, lasts: 1.8, flip: true },
       { pose: slash, lasts: 1.2, flip: true },
       { pose: idle, lasts: 1.2 },
     ],
+    look: idle,
+    clicked: [slash, twirl],
+    rest,
   },
   snow: [
     { src: snowFar, seconds: 26 },

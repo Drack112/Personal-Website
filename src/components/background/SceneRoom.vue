@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 
-import type { Scene, Strip } from '@/data/vampireHall'
+import type { Pose, Scene, Strip } from '@/data/vampireHall'
+
+import { useReactions } from './useReactions'
 
 const W = 480
 const H = 270
@@ -48,26 +50,29 @@ const keyframes = computed(() => {
   return `@keyframes ${id}-camera{${camera.join('')}}${rules.join('')}`
 })
 
-const act = (i: number) => {
+const stand = (s: Pose, flip?: boolean) => {
   const { x, feet } = props.scene.walker
-  const { pose: s, flip } = acts.value[i]!
   return {
     ...strip(s, x - s.axis, feet - s.h - (s.lift ?? 0), W),
     transform: flip ? 'scaleX(-1)' : undefined,
     transformOrigin: pct(s.axis, s.w),
-    animationName: `${id}-${i}`,
   }
 }
+
+const room = ref<HTMLElement>()
+const { now, done } = useReactions(room, () => props.scene.walker, () => props.lit)
 </script>
 
 <template>
-  <div class="room" :style="{ '--lap': `${lap}s`, '--camera': `${id}-camera` }">
+  <div ref="room" class="room" :class="{ held: now }" :style="{ '--lap': `${lap}s`, '--camera': `${id}-camera` }">
     <div v-for="l in scene.layers" :key="l.src" class="layer" :style="{ width: pct(l.width, W), '--pan': pct(W - l.width, l.width) }">
       <i class="fill" :style="css(l.src)" />
       <i v-if="l.glow" class="fill glow" :style="css(l.glow)" />
       <i v-for="(p, i) in l.parts" :key="i" class="strip" :style="strip(p, p.x, p.y, l.width)" />
     </div>
-    <i v-for="(a, i) in acts" :key="i" class="strip act" :class="{ still: i === still }" :style="act(i)" />
+    <i v-for="(a, i) in acts" :key="i" class="strip act" :class="{ still: i === still }" :style="{ ...stand(a.pose, a.flip), animationName: `${id}-${i}` }" />
+    <i v-if="now" :key="now.id" class="strip" :class="{ once: now.kind === 'click' }" :style="stand(now.pose, now.flip)" @animationend="done" />
+    <span v-if="now?.kind === 'rest'" class="snore pixel" :style="{ left: pct(scene.walker.x, W), top: pct(scene.walker.feet - now.pose.h, H) }"><b>z</b><b>z</b><b>z</b></span>
     <i v-for="s in scene.snow" :key="s.src" class="snow" :style="{ ...css(s.src), animationDuration: `${s.seconds}s` }" />
   </div>
   <component :is="'style'">{{ keyframes }}</component>
@@ -125,6 +130,39 @@ const act = (i: number) => {
   animation: none var(--lap) infinite;
 }
 
+.held .layer,
+.held .act {
+  animation-play-state: paused;
+}
+
+.held .act {
+  opacity: 0;
+}
+
+.once {
+  animation-iteration-count: 1;
+}
+
+.snore {
+  position: absolute;
+  color: var(--cream);
+  font-size: clamp(0.5rem, 1.1vw, 0.9rem);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.snore b {
+  display: inline-block;
+  animation: snore 3s steps(8) infinite backwards;
+}
+
+.snore b:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.snore b:nth-child(3) {
+  animation-delay: 1s;
+}
+
 .still {
   visibility: visible;
 }
@@ -150,6 +188,22 @@ const act = (i: number) => {
 @keyframes play {
   to {
     background-position-x: var(--end);
+  }
+}
+
+@keyframes snore {
+  0% {
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  80%,
+  100% {
+    opacity: 0;
+    transform: translate(1em, -2.4em);
   }
 }
 

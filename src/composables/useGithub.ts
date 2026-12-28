@@ -34,7 +34,7 @@ export interface Repo {
 }
 
 const CACHE_KEY = 'lk.github.v1'
-const TTL = 10 * 60 * 1000
+const TTL = 60 * 60 * 1000
 
 const user = ref<GithubUser | null>(null)
 const repos = ref<Repo[]>([])
@@ -61,16 +61,29 @@ async function getJson<T>(path: string, params?: Record<string, string>): Promis
   }
 }
 
-async function load() {
+interface Cache {
+  at: number
+  user: GithubUser
+  repos: Repo[]
+}
+
+function readCache(): Cache | null {
   try {
-    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null')
-    if (cached && Date.now() - cached.at < TTL) {
-      user.value = cached.user
-      repos.value = cached.repos
-      return
-    }
-  } catch {}
-  loading.value = true
+    return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null')
+  } catch {
+    return null
+  }
+}
+
+async function load() {
+  const cached = readCache()
+  if (cached) {
+    // an old copy still beats an empty memory card while GitHub answers, or if it does not
+    user.value = cached.user
+    repos.value = cached.repos
+    if (Date.now() - cached.at < TTL) return
+  }
+  loading.value = !cached
   error.value = null
   try {
     const [u, r] = await Promise.all([
@@ -79,15 +92,15 @@ async function load() {
     ])
     user.value = u
     repos.value = r.filter((x) => !x.fork)
-    sessionStorage.setItem(
-      CACHE_KEY,
-      JSON.stringify({ at: Date.now(), user: u, repos: repos.value }),
-    )
   } catch (e) {
-    error.value = (e as Error).message
+    if (!cached) error.value = (e as Error).message
+    return
   } finally {
     loading.value = false
   }
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), user: user.value, repos: repos.value }))
+  } catch {}
 }
 
 export function useGithub() {

@@ -1,4 +1,6 @@
+import alucardCape from '@/assets/vampire/alucard-cape.png'
 import alucardIdle from '@/assets/vampire/alucard-idle.png'
+import alucardRest from '@/assets/vampire/alucard-rest.png'
 import alucardWalk from '@/assets/vampire/alucard-walk.png'
 import candelabra from '@/assets/vampire/candelabra.png'
 import chandelier from '@/assets/vampire/chandelier.png'
@@ -17,14 +19,16 @@ export interface Strip {
 }
 
 /** `axis` is the body centre inside a frame, used to turn around; `lift` raises it off the ground */
-type Pose = Strip & { axis: number; lift?: number }
+export type Pose = Strip & { axis: number; lift?: number }
 
 /** one step of the character's routine; the camera only travels during `move` */
-interface Act {
+export interface Act {
   pose: Pose
   lasts: number
   move?: 'out' | 'back'
   flip?: boolean
+  /** off the ground: too busy to react */
+  air?: boolean
 }
 
 /** measured in pixels of a 480x270 view; layers wider than that pan, so width sets the parallax */
@@ -32,12 +36,14 @@ export interface Scene {
   /** tiles half the size of the view, falling in front of everything */
   snow?: { src: string; seconds: number }[]
   layers: { src: string; width: number; glow?: string; parts: (Strip & { x: number; y: number })[] }[]
-  /** `acts` play in order and loop */
-  walker: { x: number; feet: number; acts: Act[] }
+  /** `acts` play in order and loop, until something calls the character: a menu pick, a click or a long silence */
+  walker: { x: number; feet: number; acts: Act[]; look: Pose; clicked: Pose[]; rest: Pose }
 }
 
 const walk = { src: alucardWalk, w: 61.4, h: 104, frames: 9, seconds: 1.35, axis: 36 }
 const idle = { src: alucardIdle, w: 50.1, h: 104, frames: 17, seconds: 1.9, axis: 27 }
+const cape = { src: alucardCape, w: 72.6, h: 104, frames: 17, seconds: 1.9, axis: 50.9 }
+const rest = { src: alucardRest, w: 59.1, h: 68.1, frames: 2, seconds: 3, axis: 30.7 }
 const wheel = { src: chandelier, y: 0, w: 74, h: 87, frames: 24 }
 
 export const vampireHall: Scene = {
@@ -65,5 +71,8 @@ export const vampireHall: Scene = {
       { pose: walk, lasts: 12, move: 'back', flip: true },
       { pose: idle, lasts: 4, flip: true },
     ],
+    look: idle,
+    clicked: [cape],
+    rest,
   },
 }

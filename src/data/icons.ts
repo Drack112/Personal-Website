@@ -60,11 +60,11 @@ export const nf = {
 
 export const languageIcon: Record<string, { glyph: string; color: string }> = {
   Go: { glyph: nf.go, color: "#00ADD8" },
-  TypeScript: { glyph: nf.ts, color: "#3178C6" },
+  TypeScript: { glyph: nf.ts, color: "#4F9DE8" },
   JavaScript: { glyph: nf.js, color: "#F7DF1E" },
   Python: { glyph: nf.py, color: "#4B8BBE" },
   Java: { glyph: nf.java, color: "#ED8B00" },
-  Dart: { glyph: nf.dart, color: "#0175C2" },
+  Dart: { glyph: nf.dart, color: "#35A6F0" },
   HTML: { glyph: nf.html, color: "#E34F26" },
   Vue: { glyph: nf.vue, color: "#41B883" },
   C: { glyph: nf.c, color: "#A8B9CC" },

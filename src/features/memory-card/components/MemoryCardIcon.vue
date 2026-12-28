@@ -251,7 +251,7 @@ svg * {
 }
 
 .window {
-  fill: #2b1a0c;
+  fill: color-mix(in srgb, var(--orange-lo) 25%, var(--ink));
 }
 
 .reel {
@@ -274,7 +274,7 @@ svg * {
 }
 
 .foot {
-  fill: #7d3f0d;
+  fill: color-mix(in srgb, var(--orange-lo) 70%, var(--ink));
   stroke-width: 2;
 }
 
