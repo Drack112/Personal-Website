@@ -1,0 +1,50 @@
+import alucardIdle from '@/assets/vampire/alucard-idle.png'
+import alucardWalk from '@/assets/vampire/alucard-walk.png'
+import candelabra from '@/assets/vampire/candelabra.png'
+import chandelier from '@/assets/vampire/chandelier.png'
+import glass from '@/assets/vampire/glass.png'
+import hall from '@/assets/vampire/hall.png'
+import keys from '@/assets/vampire/keys.png'
+import pendulum from '@/assets/vampire/pendulum.png'
+import wall from '@/assets/vampire/wall.png'
+
+export interface Strip {
+  src: string
+  w: number
+  h: number
+  frames: number
+  seconds: number
+}
+
+/** measured in pixels of a 480x270 view; layers wider than that pan, so width sets the parallax */
+export interface Scene {
+  layers: { src: string; width: number; glow?: string; parts: (Strip & { x: number; y: number })[] }[]
+  /** `axis` is the body centre inside a frame, used to turn around */
+  walker: { x: number; feet: number; walk: Strip & { axis: number }; idle: Strip & { axis: number } }
+}
+
+const wheel = { src: chandelier, y: 0, w: 74, h: 87, frames: 24 }
+
+export const vampireHall: Scene = {
+  layers: [
+    { src: wall, width: 816, glow: glass, parts: [] },
+    {
+      src: hall,
+      width: 960,
+      parts: [
+        { ...wheel, x: 60, seconds: 3.4 },
+        { ...wheel, x: 400, seconds: 3.1 },
+        { ...wheel, x: 730, seconds: 3.6 },
+        { src: candelabra, x: 68, y: 95, w: 21, h: 37, frames: 6, seconds: 0.7 },
+        { src: pendulum, x: 178, y: 149, w: 19, h: 49, frames: 8, seconds: 2 },
+        { src: keys, x: 271, y: 192, w: 87, h: 19, frames: 12, seconds: 3 },
+      ],
+    },
+  ],
+  walker: {
+    x: 218,
+    feet: 251,
+    walk: { src: alucardWalk, w: 61.4, h: 104, frames: 9, seconds: 1.35, axis: 36 },
+    idle: { src: alucardIdle, w: 50.1, h: 104, frames: 17, seconds: 1.9, axis: 27 },
+  },
+}

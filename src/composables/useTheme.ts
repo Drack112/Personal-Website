@@ -1,24 +1,26 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useStorage } from '@vueuse/core'
 
 import { settings } from '@/composables/useSettings'
-import type { Theme } from '@/data/themes'
+import { themes, type Theme } from '@/data/themes'
 
 const NOISE_MS = 700
 
-export const theme = ref<Theme>('original')
+export const theme = useStorage<Theme>('lk.theme', 'original')
+export const discs = useStorage<Theme[]>('lk.discs', ['original'])
 export const shifting = ref<Theme | null>(null)
 
 let noiseTimer = 0
 
-function apply(next: Theme) {
-  theme.value = next
-  if (next === 'original') delete document.documentElement.dataset.theme
-  else document.documentElement.dataset.theme = next
-}
+// the saved name may belong to a theme that no longer exists
+if (!Object.hasOwn(themes, theme.value)) theme.value = 'original'
+
+watch(theme, (next) => (document.documentElement.dataset.theme = next), { immediate: true, flush: 'sync' })
 
 export function setTheme(next: Theme) {
+  if (!discs.value.includes(next)) discs.value.push(next)
   if (next === theme.value) return
-  apply(next)
+  theme.value = next
   window.clearTimeout(noiseTimer)
 
   if (!settings.motion.value) {
