@@ -13,7 +13,7 @@ interface Spark {
 }
 
 const GLYPHS = ['△', '○', '✕', '□', '✦']
-const COLORS = ['#A9DC88', '#CB6E1B', '#FEF274', '#5C8895', '#F3EBD3']
+const COLORS = ['var(--lime)', 'var(--orange)', 'var(--gold)', 'var(--teal)', 'var(--cream)']
 const finePointer = window.matchMedia('(pointer: fine)').matches
 
 const sparks = ref<Spark[]>([])

@@ -2,14 +2,32 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 
 import { shifting } from '@/composables/useTheme'
-import { themes } from '@/data/themes'
+import { themes, type Theme } from '@/data/themes'
+import { pick, rand } from '@/lib/random'
+
+const BURST = 26
 
 const canvas = ref<HTMLCanvasElement>()
 let tint = themes.original.noise
 let raf = 0
 
+const burst = (name: Theme) =>
+  Array.from({ length: BURST }, () => ({
+    svg: pick(themes[name].shapes).svg,
+    style: {
+      left: `${rand(0, 100)}%`,
+      '--size': `${rand(24, 64)}px`,
+      '--turn': `${rand(-360, 360)}deg`,
+      color: pick(themes[name].colors),
+      animationDelay: `${rand(0, 0.25)}s`,
+    },
+  }))
+const pieces = ref<ReturnType<typeof burst>>([])
+
 watch(shifting, (next) => {
-  if (next) tint = themes[next].noise
+  if (!next) return
+  tint = themes[next].noise
+  pieces.value = burst(next)
 })
 
 watch(canvas, (c) => {
@@ -41,6 +59,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
     <div v-if="shifting" class="shift" aria-hidden="true">
       <canvas ref="canvas" width="192" height="108" class="noise" />
       <i class="band" />
+      <span v-for="(p, i) in pieces" :key="i" class="piece" :style="p.style" v-html="p.svg" />
     </div>
   </Transition>
 </template>
@@ -75,6 +94,21 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   animation: sweep 0.7s ease-in both;
 }
 
+.piece {
+  position: absolute;
+  top: calc(var(--size) * -1);
+  width: var(--size);
+  height: var(--size);
+  animation: fall 0.6s linear both;
+}
+
+.piece :deep(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
 .shift-enter-active,
 .shift-leave-active {
   transition: opacity 0.15s ease;
@@ -83,6 +117,12 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 .shift-enter-from,
 .shift-leave-to {
   opacity: 0;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(calc(100vh + var(--size) * 2)) rotate(var(--turn));
+  }
 }
 
 @keyframes tear {
