@@ -4,6 +4,8 @@ import { useMediaQuery } from '@vueuse/core'
 
 import PixelCanvas from '@/components/pixel/PixelCanvas.vue'
 import BevelButton from '@/components/ui/BevelButton.vue'
+import { theme } from '@/composables/useTheme'
+import { themes } from '@/data/themes'
 import { place, type Pixels } from '@/lib/pixel'
 import { nf } from '@/data/icons'
 
@@ -51,6 +53,7 @@ function draw(p: Pixels, t: number) {
     p,
     t,
     {
+      theme: theme.value,
       running: running.value,
       progress: progress.value,
       down: down.value,
@@ -72,6 +75,7 @@ const spot = (r: { x: number; y: number; w: number; h: number }) => place(r, L.v
       <div class="walkman" :class="{ narrow }" :style="{ aspectRatio: `${L.W} / ${L.H}` }">
         <PixelCanvas :key="layoutName" class="art" :width="L.W" :height="L.H" :draw="draw" :fps="15" />
 
+        <img v-if="themes[theme].badge" class="badge" :src="themes[theme].badge" :style="spot(L.badge)" alt="" draggable="false" />
         <CassetteLabel :style="spot(L.label)" :track="shown" :cover-url="coverUrl" :offline="offline" />
 
         <button v-for="k in L.keys" :key="k.id" type="button" class="key" :style="spot(k)"
@@ -123,6 +127,13 @@ const spot = (r: { x: number; y: number; w: number; h: number }) => place(r, L.v
   inset: 0;
 }
 
+.badge {
+  position: absolute;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 .key {
   position: absolute;
   padding: 0;
@@ -144,6 +155,8 @@ const spot = (r: { x: number; y: number; w: number; h: number }) => place(r, L.v
 
 .hint {
   margin: 0;
+  padding: 0.25rem 0.5rem;
+  background: color-mix(in srgb, var(--ink) 75%, transparent);
   font-size: 0.78rem;
   color: var(--muted);
 }

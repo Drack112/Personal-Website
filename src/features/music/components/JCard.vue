@@ -39,11 +39,11 @@ const emit = defineEmits<{
 .jcard {
   width: min(100%, 250px);
   padding: 0 0 12px;
-  background: #f6efd9;
-  color: #2b2a55;
+  background: var(--paper);
+  color: var(--pen);
   font-family: var(--font-hand);
   box-shadow:
-    0 0 0 2px #d9cdaa,
+    0 0 0 2px var(--paper-rule),
     6px 6px 0 rgba(0, 0, 0, 0.3);
   transform: rotate(1.5deg);
 }
@@ -51,7 +51,7 @@ const emit = defineEmits<{
 .jcard header {
   padding: 8px 12px;
   background: var(--orange);
-  color: #f6efd9;
+  color: var(--paper);
   font-weight: 700;
 }
 
@@ -65,7 +65,7 @@ const emit = defineEmits<{
   display: flex;
   gap: 6px;
   align-items: flex-start;
-  border-bottom: 1px solid #d9cdaa;
+  border-bottom: 1px solid var(--paper-rule);
   padding: 4px 0;
 }
 
@@ -96,7 +96,7 @@ const emit = defineEmits<{
 
 .jcard .a {
   font-size: 0.75rem;
-  color: #6a6488;
+  color: var(--pen-soft);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

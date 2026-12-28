@@ -26,6 +26,11 @@
   --frame-gap: 0.75rem;
   --win-blur: blur(2px);
 
+  --paper: #f6efd9;
+  --paper-rule: #d9cdaa;
+  --pen: #2b2a55;
+  --pen-soft: #6a6488;
+
   --menu-shade: none;
   --menu-idle: 0.55;
 

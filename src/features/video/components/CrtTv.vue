@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import PixelCanvas from '@/components/pixel/PixelCanvas.vue'
 import BevelButton from '@/components/ui/BevelButton.vue'
@@ -8,26 +8,24 @@ import { sfx } from '@/composables/useSound'
 import { theme } from '@/composables/useTheme'
 import { place, type Pixels } from '@/lib/pixel'
 import { nf } from '@/data/icons'
-import { embedUrl } from '@/data/tokusato'
 
 import { CH_DOWN, CH_UP, DIAL, H, POWER, SCREEN, W, drawTv } from '../art/tvArt'
-import { useYoutubePlayer, withPlayerApi } from '../composables/useYoutubePlayer'
-import type { ScreenItem } from '../types'
+import { theater } from '../composables/useTheater'
+import type { Category, ScreenItem } from '../types'
 import CrtScreen from './CrtScreen.vue'
+import VideoSurface from './VideoSurface.vue'
 
 type Key = 'up' | 'down' | 'power'
 
 const BEZEL_OVERLAP = 1
 const AV_CHANNEL = 'AU'
 
-const props = defineProps<{ item: ScreenItem }>()
-const emit = defineEmits<{ step: [number]; playing: [boolean] }>()
+const props = defineProps<{ category: Category; item: ScreenItem }>()
+const emit = defineEmits<{ step: [number] }>()
 
 const now = useClock()
-const frame = ref<HTMLIFrameElement>()
-const { playTime, playing, listen, reset: resetPlayer } = useYoutubePlayer(frame, () => props.item.key)
+const { on, playing, playTime } = theater
 
-const on = ref(false)
 const powering = ref(false)
 const tuning = ref(false)
 const osd = ref(true)
@@ -39,12 +37,6 @@ let pressTimer = 0
 let powerTimer = 0
 let wheelAt = 0
 
-const src = computed(() => {
-  const it = props.item
-  if (it.kind !== 'youtube') return it.url
-  return withPlayerApi(embedUrl({ id: it.id, ep: it.ep, title: it.title }, it.playlistId, true))
-})
-const fill = computed(() => props.item.kind === 'youtube' && Boolean(props.item.fill))
 const showNoise = computed(() => !on.value || tuning.value)
 const channel = computed(() => props.item.label.match(/\d+/)?.[0].padStart(2, '0').slice(-2) ?? AV_CHANNEL)
 const dial = computed(() => Math.max(0, (Number(channel.value) || 1) - 1))
@@ -64,14 +56,13 @@ const spot = (r: typeof SCREEN) => place(r, W, H)
 watch(
   () => props.item.key,
   () => {
-    resetPlayer()
     showOsd()
     if (!on.value) return
+    theater.open(props.category, props.item)
     sfx.channel()
     tune()
   },
 )
-watch(playing, (v) => emit('playing', v))
 
 function draw(p: Pixels, t: number) {
   drawTv(p, t, {
@@ -110,10 +101,9 @@ function power() {
   press('power')
   if (on.value || powering.value) {
     window.clearTimeout(powerTimer)
-    on.value = false
+    theater.close()
     powering.value = false
     tuning.value = false
-    resetPlayer()
     sfx.close()
     return
   }
@@ -121,7 +111,7 @@ function power() {
   powering.value = true
   powerTimer = window.setTimeout(() => {
     powering.value = false
-    on.value = true
+    theater.open(props.category, props.item)
     tune(420)
     showOsd()
   }, 380)
@@ -142,7 +132,12 @@ function onWheel(e: WheelEvent) {
   step(e.deltaY < 0 ? 1 : -1)
 }
 
+onMounted(() => {
+  theater.atTv.value = true
+  if (on.value) theater.open(props.category, props.item)
+})
 onBeforeUnmount(() => {
+  theater.atTv.value = false
   window.clearTimeout(osdTimer)
   window.clearTimeout(tuneTimer)
   window.clearTimeout(pressTimer)
@@ -156,13 +151,7 @@ defineExpose({ tune: step, power, turnOn })
   <div class="crt-wrap">
     <div class="crt-tv" :style="{ '--ratio': `${W} / ${H}` }">
       <CrtScreen class="tube" :style="screenBox" :noise="showNoise" :powering="powering" :tuning="tuning">
-        <template v-if="on">
-          <iframe v-if="item.kind === 'youtube'" ref="frame" :key="item.key" class="picture" :class="{ fill }"
-            :src="src" :title="item.title"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen referrerpolicy="strict-origin-when-cross-origin" @load="listen" />
-          <img v-else :key="item.key" :src="src" :alt="item.title" class="picture clip" draggable="false" />
-        </template>
+        <VideoSurface v-if="on" />
         <button v-if="!on" type="button" class="power-big" @click="power">
           <span class="nf">{{ nf.play }}</span>
           <span class="pixel">POWER ON</span>
@@ -205,23 +194,6 @@ defineExpose({ tune: step, power, turnOn })
   aspect-ratio: auto;
   border-radius: 0;
   box-shadow: none;
-}
-
-.picture {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.picture.fill {
-  left: -16.667%;
-  width: 133.333%;
-}
-
-.clip {
-  object-fit: cover;
 }
 
 .power-big {

@@ -17,6 +17,7 @@ export interface VideoCategory {
   subtitle: string;
   playlistId: string;
   pillarboxed?: boolean;
+  skin?: "rider";
   items: Episode[];
 }
 
@@ -34,6 +35,7 @@ export const videoCategories: VideoCategory[] = [
     subtitle: "HD · Dublado",
     playlistId: "PLCsB1XmQtzkk",
     pillarboxed: true,
+    skin: "rider",
     items: [
       { id: "4ZR1f6SIgSk", ep: 1, title: "A metamorfose" },
       { id: "xo1sK2lHDXQ", ep: 2, title: "A Festa dos Monstros" },

@@ -1,4 +1,7 @@
+import type { Theme } from '@/data/themes'
 import type { Pixels } from '@/lib/pixel'
+
+import { walkmanPalettes } from './walkmanPalettes'
 
 export type Key = 'rew' | 'play' | 'ff' | 'stop'
 
@@ -20,6 +23,7 @@ function layout(w: number, h: number, wx: number, wy: number, px: number, py: nu
     cable,
     keys: keys.map((k) => ({ ...k, x: k.x + wx, y: k.y + wy })),
     label: { x: 109 + wx, y: 73 + wy, w: 93, h: 26 },
+    badge: { x: 201 + wx, y: 159 + wy, w: 18, h: 28 },
   }
 }
 
@@ -31,6 +35,7 @@ export const LAYOUTS = {
 export type Layout = (typeof LAYOUTS)[keyof typeof LAYOUTS]
 
 export interface WalkmanState {
+  theme: Theme
   running: boolean
   progress: number
   down: Key | null
@@ -40,44 +45,12 @@ export interface WalkmanState {
   loaded: boolean
 }
 
-const C = {
-  line: '#0e1f1c',
-  shadow: '#060a09',
-  body0: '#183528',
-  body1: '#21473a',
-  body2: '#2c5a44',
-  body3: '#3a7354',
-  body4: '#478f62',
-  body5: '#6fb487',
-  metal0: '#5d6461',
-  metal1: '#9aa39f',
-  metal2: '#c9cfcc',
-  metal3: '#eef2ef',
-  orange: '#cb6e1b',
-  orangeHi: '#e8862e',
-  orangeLo: '#9e5212',
-  orangeDk: '#6e3a0f',
-  gold: '#fef274',
-  lime: '#a9dc88',
-  cream: '#f3ebd3',
-  beige: '#d8cfb0',
-  window: '#0b1614',
-  shell0: '#262624',
-  shell1: '#3a3a36',
-  shell2: '#4e4e48',
-  shell3: '#6a6a62',
-  tape: '#4a2e1e',
-  tapeHi: '#6b4429',
-  lcd: '#0f2a1f',
-  lcdGhost: '#143222',
-  lcdOn: '#a9dc88',
-}
+let C = walkmanPalettes.original
 
 const NOTES = [
   ['00110', '00101', '00100', '00100', '11100', '11100'],
   ['0011111', '0011111', '0010001', '0010001', '1110111', '1110111'],
 ]
-const NOTE_COLORS = [C.gold, C.lime, C.orangeHi, C.cream]
 
 let angle = 0
 let lastT = 0
@@ -169,7 +142,7 @@ function cable(p: Pixels, t: number, running: boolean, L: Layout) {
   const cx = (right ? x0 + 6 : Math.min(x0, x1) - 6) + sway
   const cy = right ? L.H + 4 : (y0 + y1) / 2
   p.curve(x0, y0, cx, cy, x1, y1, C.line, 32)
-  p.curve(x0 + 1, y0, cx + 1, cy - 1, x1, y1 - 1, '#2f3f39', 32)
+  p.curve(x0 + 1, y0, cx + 1, cy - 1, x1, y1 - 1, C.cable, 32)
 }
 
 function plug(p: Pixels) {
@@ -183,13 +156,14 @@ function plug(p: Pixels) {
 }
 
 function notes(p: Pixels, t: number) {
+  const colors = [C.gold, C.lime, C.orangeHi, C.cream]
   for (let i = 0; i < 8; i++) {
     const side = i % 2 ? 1 : -1
     const phase = (t * 0.32 + i / 8) % 1
     const sx = side < 0 ? 16 : 2 * HC - 20
     const x = Math.round(sx + side * phase * 8 + Math.sin(phase * 7 + i) * 4)
     const y = Math.round(80 - phase * 70)
-    p.sprite(x, y, NOTES[i % 2]!, NOTE_COLORS[i % 4]!, phase > 0.72)
+    p.sprite(x, y, NOTES[i % 2]!, colors[i % 4]!, phase > 0.72)
   }
 }
 
@@ -241,18 +215,18 @@ function cassette(p: Pixels, t: number, s: WalkmanState) {
     p.px(x, y, C.shell3)
   }
 
-  p.rect(96, 70, 108, 31, C.cream)
+  p.rect(96, 70, 108, 31, C.paper)
   p.rect(96, 70, 108, 3, C.orange)
   p.hline(96, 73, 108, C.orangeLo)
-  for (const y of [81, 88, 95]) p.hline(110, y, 92, '#e4dcc0')
+  for (const y of [81, 88, 95]) p.hline(110, y, 92, C.paperRule)
   p.text(99, 78, 'A', C.orange, 1, 2)
-  p.frame(96, 70, 108, 31, '#b9ae8c')
+  p.frame(96, 70, 108, 31, C.paperEdge)
 
   p.text(97, 112, 'C-60', C.shell3)
   p.text(189, 112, 'NR', C.shell3)
 
   p.rect(115, 103, 70, 25, C.line)
-  p.rect(116, 104, 68, 23, '#120c09')
+  p.rect(116, 104, 68, 23, C.reel)
   const take = Math.min(1, Math.max(0, s.progress))
   const reels: [number, number][] = [
     [132, 4 + Math.round(6 * (1 - take))],
@@ -309,7 +283,7 @@ function panel(p: Pixels, t: number, s: WalkmanState, kick: number) {
     } else if (s.shuttle) level = (i + Math.floor(t * 20)) % 7
     for (let c = 0; c < 6; c++) p.rect(x, 160 - c * 2, 2, 1, c < level ? (c > 4 ? C.gold : C.lcdOn) : C.lcdGhost)
   }
-  p.hline(87, 143, 72, '#183f2e')
+  p.hline(87, 143, 72, C.lcdEdge)
 
   p.text(166, 144, 'LUCKY-MAN', C.cream)
   p.text(166, 151, 'AUTO REVERSE', C.gold)
@@ -322,11 +296,12 @@ function panel(p: Pixels, t: number, s: WalkmanState, kick: number) {
   p.rect(80, 170, 140, 5, C.orange)
   p.hline(80, 170, 140, C.orangeHi)
   p.hline(80, 174, 140, C.orangeLo)
-  p.text(88, 179, 'WM-112', C.body4)
-  p.text(176, 179, 'STEREO', C.body4)
+  p.text(88, 179, 'WM-112', C.print)
+  p.text(176, 179, 'STEREO', C.print)
 }
 
 export function drawWalkman(p: Pixels, t: number, s: WalkmanState, L: Layout = LAYOUTS.wide) {
+  C = walkmanPalettes[s.theme]
   const kick = s.running && beat(t) < 0.22 ? 1 : 0
   p.origin(L.px, L.py)
   floor(p)

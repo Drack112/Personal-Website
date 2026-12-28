@@ -14,6 +14,8 @@ export interface GuideItem {
 
 export interface Category {
   id: string
+  /** casing of the mini player; the pocket TV when missing */
+  skin?: 'rider'
   group: string
   title: string
   subtitle: string

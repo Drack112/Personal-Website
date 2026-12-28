@@ -11,6 +11,7 @@ import CreditsButton from '@/components/layout/CreditsButton.vue'
 import TopBar from '@/components/layout/TopBar.vue'
 import CookieWindow from '@/features/cookie/CookieWindow.vue'
 import QuakeTerminal from '@/features/terminal/QuakeTerminal.vue'
+import MiniPlayer from '@/features/video/MiniPlayer.vue'
 
 const route = useRoute()
 const booting = computed(() => route.name === 'boot')
@@ -26,6 +27,7 @@ const booting = computed(() => route.name === 'boot')
       </Transition>
     </RouterView>
   </main>
+  <MiniPlayer v-if="!booting" />
   <ControlHints v-if="!booting" />
   <CookieWindow v-if="!booting" />
   <QuakeTerminal v-if="!booting" />

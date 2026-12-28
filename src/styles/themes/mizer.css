@@ -26,6 +26,11 @@
   --frame-gap: 1.7rem;
   --win-blur: none;
 
+  --paper: #e6d3b4;
+  --paper-rule: #c4a97c;
+  --pen: #3a0a18;
+  --pen-soft: #74454a;
+
   --menu-shade: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 90%, transparent) 60%, transparent);
   --menu-idle: 0.82;
 

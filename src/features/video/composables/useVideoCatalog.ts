@@ -15,6 +15,7 @@ const fixed: Category[] = [
   ...videoCategories.map((c) => ({
     id: c.id,
     group: "TOKUSATSU",
+    skin: c.skin,
     title: c.title,
     subtitle: c.subtitle,
     icon: nf.tv,

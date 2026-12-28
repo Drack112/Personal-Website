@@ -10,6 +10,7 @@ import { nf } from '@/data/icons'
 import CategoryNav from './components/CategoryNav.vue'
 import CrtTv from './components/CrtTv.vue'
 import TvGuide from './components/TvGuide.vue'
+import { theater } from './composables/useTheater'
 import { useVideoCatalog } from './composables/useVideoCatalog'
 
 const route = useRoute()
@@ -17,15 +18,18 @@ const router = useRouter()
 const categories = useVideoCatalog()
 
 const crt = ref<InstanceType<typeof CrtTv>>()
-const catIndex = computed(() => Math.max(0, categories.value.findIndex((c) => c.id === route.params.cat)))
+const catIndex = computed(() => Math.max(0, categories.value.findIndex((c) => c.id === (route.params.cat || theater.category.value?.id))))
 const category = computed(() => categories.value[catIndex.value]!)
-const itemIndex = ref(0)
+const itemIndex = ref(theater.category.value?.id === category.value.id ? Math.max(0, theater.index.value) : 0)
 const current = computed(() => category.value.items[itemIndex.value] ?? category.value.items[0]!)
-const playing = ref(false)
+const { playing } = theater
 
 watch(catIndex, () => (itemIndex.value = 0))
 watch([current, playing], ([item, isPlaying]) => {
   if (item.theme && isPlaying) setTheme(item.theme)
+})
+watch(theater.index, (i) => {
+  if (i >= 0 && theater.category.value?.id === category.value.id) itemIndex.value = i
 })
 watch(() => route.query.play, () => nextTick(autoplay))
 
@@ -102,7 +106,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
     <div class="layout">
       <section class="screen-col" aria-live="polite">
-        <CrtTv ref="crt" :item="current.screen" @step="step" @playing="playing = $event" />
+        <CrtTv ref="crt" :category="category" :item="current.screen" @step="step" />
       </section>
 
       <TvGuide :category="category" :active="itemIndex" @select="setItem" />

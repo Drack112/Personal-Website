@@ -61,7 +61,7 @@ const textWidth = (s: string) => [...s].reduce((n, ch) => n + (ch.codePointAt(0)
   align-items: center;
   gap: 3%;
   container-type: size;
-  color: #2b2a55;
+  color: var(--pen);
   font-family: var(--font-hand);
   line-height: 1.1;
 }
