@@ -1,18 +1,24 @@
 <script setup lang="ts">
-import CookieSprite from '@/components/background/CookieSprite.vue'
 import FloatingShapes from '@/components/background/FloatingShapes.vue'
 import FloorGrid from '@/components/background/FloorGrid.vue'
+import HorizonSprite from '@/components/background/HorizonSprite.vue'
+import SceneRoom from '@/components/background/SceneRoom.vue'
 import Starfield from '@/components/background/Starfield.vue'
+import { theme } from '@/composables/useTheme'
+import { themes } from '@/data/themes'
 
-const props = withDefaults(defineProps<{ accent?: string }>(), { accent: '#CB6E1B' })
+const props = withDefaults(defineProps<{ accent?: string; spotlight?: boolean }>(), { accent: 'var(--orange)' })
 </script>
 
 <template>
   <div class="bg-fx" :style="{ '--accent': props.accent }" aria-hidden="true">
-    <div class="fog" />
-    <CookieSprite />
-    <FloorGrid />
-    <Starfield />
+    <SceneRoom v-if="themes[theme].scene" :scene="themes[theme].scene!" :lit="spotlight" />
+    <template v-else>
+      <div class="fog" />
+      <HorizonSprite />
+      <FloorGrid />
+      <Starfield />
+    </template>
     <FloatingShapes />
   </div>
 </template>

@@ -1,47 +1,35 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
+import { theme } from '@/composables/useTheme'
+import { themes } from '@/data/themes'
 import { loop, pick, rand } from '@/lib/random'
-import circle from '@/assets/shapes/circle.svg?raw'
-import cross from '@/assets/shapes/cross.svg?raw'
-import memphis from '@/assets/shapes/memphis.svg?raw'
-import square from '@/assets/shapes/square.svg?raw'
-import squiggle from '@/assets/shapes/squiggle.svg?raw'
-import tri from '@/assets/shapes/tri.svg?raw'
-
-const COLORS = ['var(--lime)', 'var(--orange)', 'var(--gold)', 'var(--teal)', 'var(--cream)']
-
-const SHAPES: { svg: string; size: [number, number] }[] = [
-  { svg: tri, size: [14, 38] },
-  { svg: tri, size: [14, 38] },
-  { svg: circle, size: [14, 38] },
-  { svg: cross, size: [14, 38] },
-  { svg: square, size: [14, 38] },
-  { svg: memphis, size: [8, 18] },
-  { svg: memphis, size: [8, 18] },
-  { svg: squiggle, size: [26, 48] },
-]
 
 const props = withDefaults(defineProps<{ count?: number }>(), { count: 20 })
 
-const shapes = Array.from({ length: props.count }, () => {
-  const { svg, size } = pick(SHAPES)
-  return {
-    svg,
-    style: {
-      left: `${rand(0, 100)}%`,
-      '--y': rand(0, 100),
-      '--size': `${rand(...size)}px`,
-      '--drift': `${rand(-60, 60)}px`,
-      '--turn': `${pick([-1, 1]) * rand(180, 720)}deg`,
-      color: pick(COLORS),
-      opacity: rand(0.18, 0.4),
-      ...loop(60, 200),
-    },
-  }
-})
+const spec = computed(() => themes[theme.value])
+const shapes = computed(() =>
+  Array.from({ length: props.count }, () => {
+    const { svg, size } = pick(spec.value.shapes)
+    return {
+      svg,
+      style: {
+        left: `${rand(0, 100)}%`,
+        '--y': rand(0, 100),
+        '--size': `${rand(...size)}px`,
+        '--drift': `${rand(-60, 60)}px`,
+        '--turn': `${pick([-1, 1]) * rand(180, 720)}deg`,
+        color: pick(spec.value.colors),
+        opacity: rand(0.18, 0.4),
+        ...loop(60, 200),
+      },
+    }
+  }),
+)
 </script>
 
 <template>
-  <div class="shapes" aria-hidden="true">
+  <div :key="theme" class="shapes" :class="{ falling: spec.falling }" aria-hidden="true">
     <div v-for="(s, i) in shapes" :key="i" class="shape" :style="s.style" v-html="s.svg" />
   </div>
 </template>
@@ -56,11 +44,18 @@ const shapes = Array.from({ length: props.count }, () => {
   animation: rise linear infinite;
 }
 
-.shape :deep(svg) {
+.falling .shape {
+  animation-direction: reverse;
+}
+
+.shape :deep(svg),
+.shape :deep(img) {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
 @keyframes rise {
