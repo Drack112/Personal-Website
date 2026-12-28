@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { sfx } from '@/composables/useSound'
+import { setTheme } from '@/composables/useTheme'
 import { profile, stack } from '@/data/profile'
 
 import { gopher } from '../terminalArt'
@@ -92,12 +93,21 @@ export function useCommands(close: () => void) {
     },
   }
 
+  // easter egg: kept out of `commands` so help and Tab never give it away
+  function biteMe() {
+    sfx.select()
+    say('absoluteSolver string = TRUE', 'text', 'var(--gold)')
+    say('disc DRONES inserted. hello :]', 'note')
+    setTheme('drones')
+  }
+
   function run(raw: string) {
     const line = raw.trim()
     say(line, 'cmd')
     if (!line) return
     history.unshift(line)
     historyPos = -1
+    if (/^bite\s*me\W*$/i.test(line)) return biteMe()
     const [name, ...args] = line.split(/\s+/)
     const cmd = commands[name!.toLowerCase()]
     if (cmd) {

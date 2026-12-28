@@ -114,7 +114,6 @@ const fixed: Category[] = [
       num: `TRK${pad(i + 1)}`,
       title: t.title,
       thumb: thumbUrl(t.id),
-      theme: "drones" as const,
       screen: {
         kind: "youtube" as const,
         key: t.id,
