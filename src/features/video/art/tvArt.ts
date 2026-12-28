@@ -1,4 +1,7 @@
+import type { Theme } from '@/data/themes'
 import type { Pixels } from '@/lib/pixel'
+
+import { tvPalettes } from './tvPalettes'
 
 export const W = 256
 export const H = 238
@@ -10,6 +13,7 @@ export const CH_UP = { x: 218, y: 121, w: 14, h: 9 }
 export const POWER = { x: 200, y: 136, w: 22, h: 11 }
 
 export interface TvState {
+  theme: Theme
   on: boolean
   powering: boolean
   switching: boolean
@@ -21,39 +25,7 @@ export interface TvState {
   now: Date
 }
 
-const C = {
-  line: '#0e1f1c',
-  shadow: '#060a09',
-  case0: '#202624',
-  case1: '#2b3230',
-  case2: '#363e3b',
-  case3: '#444d4a',
-  case4: '#56605c',
-  case5: '#6e7975',
-  case6: '#8f9a95',
-  bezel0: '#0b0d0d',
-  bezel1: '#121514',
-  bezel2: '#1a1e1d',
-  bezel3: '#242a28',
-  metal0: '#5d6461',
-  metal1: '#9aa39f',
-  metal2: '#c9cfcc',
-  metal3: '#eef2ef',
-  red: '#ff5a36',
-  redGhost: '#2a0f0b',
-  redLo: '#4a1f10',
-  green: '#a9dc88',
-  lime: '#d4f5b4',
-  orange: '#cb6e1b',
-  gold: '#fef274',
-  cream: '#f3ebd3',
-  teal: '#5c8895',
-  vfd: '#7ef0d0',
-  vfdGhost: '#0f221e',
-  rcaYellow: '#fef274',
-  rcaWhite: '#f3ebd3',
-  rcaRed: '#d8452a',
-}
+let C = tvPalettes.original
 
 let dialShown = 0
 
@@ -120,7 +92,7 @@ function caseBody(p: Pixels, t: number, s: TvState) {
   p.rrect(27, 59, 158, 120, 12, C.bezel1)
   p.rrect(28, 60, 156, 118, 11, C.bezel0)
 
-  const glow = s.on && !s.powering ? (t && Math.floor(t * 9) % 7 === 0 ? '#2a4236' : '#22382d') : s.powering ? C.lime : C.bezel0
+  const glow = s.on && !s.powering ? (t && Math.floor(t * 9) % 7 === 0 ? C.glowHi : C.glow) : s.powering ? C.lime : C.bezel0
   p.rrect(29, 61, 154, 116, 11, glow)
   p.rrect(SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h, 10, null)
   p.hline(40, 186, 140, C.case4)
@@ -244,7 +216,7 @@ function vcr(p: Pixels, t: number, s: TvState) {
   p.text(100, 230, '4HEAD', C.case4)
 
   p.rect(134, 214, 54, 16, C.line)
-  p.rect(135, 215, 52, 14, '#07100e')
+  p.rect(135, 215, 52, 14, C.vfdBox)
   p.segText(147, 217, '88:88', 5, 9, C.vfdGhost, C.vfdGhost, 2)
   const counting = live && s.playTime !== null
   if (counting) {
@@ -270,7 +242,7 @@ function vcr(p: Pixels, t: number, s: TvState) {
     }
     p.text(137, 219, '>', C.vfdGhost)
   }
-  p.hline(135, 215, 52, '#12241f')
+  p.hline(135, 215, 52, C.vfdEdge)
 
   for (let i = 0; i < 4; i++) {
     const x = 196 + i * 9
@@ -283,6 +255,7 @@ function vcr(p: Pixels, t: number, s: TvState) {
 }
 
 export function drawTv(p: Pixels, t: number, s: TvState) {
+  C = tvPalettes[s.theme]
   antenna(p)
   caseBody(p, t, s)
   controls(p, t, s)
