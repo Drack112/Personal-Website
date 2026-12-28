@@ -23,10 +23,7 @@ const s = {
   channel: load('channel'),
   blip: load('blip'),
   boot: load('boot', false),
-  chime: load('intro-chime', false),
-  boom: load('intro-boom', false),
 }
-const intro = [s.chime, s.boom]
 
 const LEVEL = 1 / 3.5
 
@@ -46,13 +43,4 @@ export const sfx = {
   channel: () => s.channel.play(),
   blip: () => s.blip.rate(0.78 + Math.random() * 0.44, s.blip.play()),
   boot: () => s.boot.play(),
-  preloadIntro: () => intro.forEach((h) => h.load()),
-  introChime: () => s.chime.play(),
-  introBoom: () => s.boom.play(),
-  introStop: () =>
-    intro.forEach((h) => {
-      if (!h.playing()) return
-      h.once('fade', () => h.stop().volume(1))
-      h.fade(1, 0, 300)
-    }),
 }

@@ -3,11 +3,10 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import CrtScanlines from '@/components/crt/CrtScanlines.vue'
 import { useGithub } from '@/composables/useGithub'
-import { sfx } from '@/composables/useSound'
 import { profile, stack } from '@/data/profile'
 
 interface LogLine {
-  kind: 'kern' | 'ok' | 'job' | 'text' | 'prompt' | 'progress'
+  kind: 'kern' | 'ok' | 'job' | 'text' | 'prompt' | 'progress' | 'error' | 'banner'
   text: string
   ts?: string
   frame?: number
@@ -26,6 +25,9 @@ const { repos } = useGithub()
 const out = ref<LogLine[]>([])
 const logEl = ref<HTMLElement>()
 
+/** what the visor in the title bar shows */
+const visor = ref<'dead' | 'load' | 'awake'>('dead')
+
 const timers: number[] = []
 let started = 0
 
@@ -43,7 +45,6 @@ const last = () => out.value[out.value.length - 1]!
 
 const kern = async (text: string, ms = 28) => {
   await push({ kind: 'kern', ts: stamp(), text })
-  if (Math.random() < 0.3) sfx.blip()
   await sleep(ms + Math.random() * ms * 1.5)
 }
 
@@ -62,7 +63,6 @@ async function job(running: string, ticks: number, finished: () => string) {
   }
   live.kind = 'ok'
   live.text = finished()
-  sfx.blip()
   await sleep(60)
 }
 
@@ -71,50 +71,46 @@ async function type(line: LogLine, text: string, ms = 55) {
   const live = last()
   for (const ch of text) {
     live.text += ch
-    sfx.blip()
     await sleep(ms + Math.random() * 40)
   }
 }
 
+const say = async (kind: LogLine['kind'], text: string, ms = 0) => {
+  await push({ kind, text })
+  await sleep(ms)
+}
+
 async function run() {
   started = performance.now()
-  await sleep(380)
   const h = profile.handle
-  await kern(`Linux version 6.6.6-cookie (${h}@portfolio) (gcc (GCC) 13.2.1, GNU ld 2.41) #1 SMP PREEMPT_DYNAMIC`)
-  await kern('Command line: BOOT_IMAGE=/vmlinuz-6.6.6-cookie root=/dev/memcard0p1 rw quiet splash crt=on')
-  await kern('BIOS-e820: [mem 0x0000000000000000-0x0000000001ffffff] usable')
-  await kern('smpboot: CPU0: Emotion Engine @ 294.912MHz (family: 0x2e, model: 0x59, stepping: 0x2)')
-  await kern('Memory: 32768K/32768K available (8192K kernel code, 2048K rwdata, 4096K rodata)')
-  await kern('pci 0000:00:02.0: vgaarb: setting as boot VGA device (Graphics Synthesizer)')
-  await kern('fb0: crt-scanline frame buffer device, 640x480, 60Hz')
-  await kern('usb 1-1: new full-speed USB device number 2 using ohci-pci')
-  await kern('input: DualShock 2 Analog Controller as /devices/pci0000:00/usb1/1-1/input/input3')
-  await kern('sd 0:0:0:0: [memcard0] 16384 512-byte logical blocks: (8.39 MB/8.00 MiB)')
-  await kern(' memcard0: p1 p2')
-  await kern('EXT4-fs (memcard0p1): mounted filesystem with ordered data mode. Quota mode: none.')
+  await sleep(250)
+  await say('error', 'FATAL ERROR    ERROR 606    HIGH TEMP', 380)
+  await say('banner', '[SYSTEM STANDBY]', 480)
+  visor.value = 'load'
+  await say('banner', '[ATTEMPTING REBOOT]', 520)
+  await say('text', '')
+  await kern(`wdOS_606 (${h}@portfolio) worker drone firmware, build COPPER-9`)
+  await kern('core: thermal shutdown cleared, 41C and falling')
+  await kern('core: oil pressure nominal')
+  await kern('mem: 32768K/32768K available, 0 bad memories found')
+  await kern('visor0: crt-scanline frame buffer device, 640x480, 60Hz')
+  await kern('input: DualShock 2 Analog Controller on usb1/1-1')
+  await kern('memcard0: 16384 512-byte logical blocks: (8.39 MB/8.00 MiB)')
+  await kern('env: outside temperature -90C, snow, no humans detected')
   await kern('random: crng init done (seeded by one cookie)')
-  await kern('systemd[1]: systemd 255 running in system mode (+PAM +AUDIT +SECCOMP +COOKIE)')
-  await kern('systemd[1]: Hostname set to <portfolio>.', 90)
-  await ok('Started Journal Service.')
-  await ok(`Mounted /home/${h}.`)
-  await ok('Started Hack Nerd Font cache.')
-  await ok('Reached target Sound Card.')
+  await kern('sourceaicore: tampering check ...', 160)
+  await kern('absoluteSolver string = FALSE', 260)
+  await ok('Mounted memory card.')
+  await ok(`Loaded skills: ${stack[0]!.items.slice(0, 4).join(', ').toLowerCase()} ...`)
   await job('GitHub sync', 9, () => `Started GitHub sync (${repos.value.length || 'all'} saves found).`)
-  await ok(`Loaded stack: ${stack[0]!.items.slice(0, 4).join(', ').toLowerCase()} …`)
   await job('Last.fm scrobbler', 6, () => 'Started Last.fm scrobbler.')
-  await ok('Started CRT scanline daemon.')
   await ok('Started cookie jar (open-the-cookie.service).')
-  await ok('Reached target Network Online.')
-  await ok('Reached target Graphical Interface.', 160)
-  await push({ kind: 'text', text: '' })
-  await push({ kind: 'text', text: 'drack gnu/linux 6.6.6-cookie portfolio tty1' })
-  await push({ kind: 'text', text: '' })
-  await sleep(220)
-  await type({ kind: 'text', text: 'portfolio login: ' }, h)
-  await push({ kind: 'text', text: '(automatic login)' })
-  await push({ kind: 'text', text: `Last login: ${new Date().toString().slice(0, 24)} on tty1` })
-  await sleep(260)
-  await type({ kind: 'prompt', text: '' }, 'startx', 70)
+  await ok('Sealed outpost doors.')
+  await ok('Reached target Personality Matrix.', 140)
+  visor.value = 'awake'
+  await say('text', '')
+  await say('text', `Unit ${h} online. Hello :]`, 240)
+  await type({ kind: 'prompt', text: '' }, 'BITE ME', 70)
   await sleep(160)
   await push({ kind: 'progress', text: 'Starting DRACK·PORTFOLIO', pct: 0 })
   const bar = last()
@@ -122,7 +118,6 @@ async function run() {
     await sleep(45 + Math.random() * 60)
     bar.pct = Math.min(100, (bar.pct ?? 0) + 6 + Math.floor(Math.random() * 14))
   }
-  sfx.select()
   await sleep(350)
   emit('done')
 }
@@ -140,9 +135,9 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
 <template>
   <section class="console" :class="{ closing }" aria-label="Boot log">
     <header class="bar">
-      <span class="pixel">tty1</span>
+      <span class="pixel">wdOS</span>
       <span class="title">{{ profile.handle }}@portfolio</span>
-      <span class="dots"><i /><i /><i /></span>
+      <span class="visor" :class="visor" aria-hidden="true"><i /><i /></span>
     </header>
     <div ref="logEl" class="log" aria-live="polite">
       <div v-for="(l, i) in out" :key="i" class="line" :class="l.kind">
@@ -173,13 +168,12 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
   box-shadow:
     0 0 0 3px var(--ink),
     inset 0 0 0 3px var(--green-hi),
-    0 0 80px color-mix(in srgb, var(--lime) 20%, transparent),
     12px 12px 0 3px rgba(0, 0, 0, 0.5);
-  animation: crt-on 0.55s ease-out both;
+  animation: fade 0.25s ease-out both;
 }
 
 .console.closing {
-  animation: crt-off 0.55s ease-in both;
+  animation: fade 0.25s ease-in reverse both;
 }
 
 .bar {
@@ -198,25 +192,67 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
   color: var(--muted);
 }
 
-.dots {
+.visor {
   margin-left: auto;
   display: flex;
-  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 44px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--beige);
 }
 
-.dots i {
-  width: 8px;
-  height: 8px;
-  background: var(--lime);
-  box-shadow: 0 0 0 2px var(--ink);
-}
-
-.dots i:nth-child(2) {
-  background: var(--gold);
-}
-
-.dots i:nth-child(3) {
+.visor i {
+  position: relative;
+  width: 5px;
+  height: 12px;
+  border-radius: 3px;
   background: var(--orange);
+  box-shadow: 0 0 6px var(--orange);
+}
+
+.visor.awake i {
+  animation: wink 2.4s steps(1) infinite;
+}
+
+.visor.load {
+  gap: 0;
+}
+
+.visor.load i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--orange);
+  border-top-color: transparent;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  animation: spin 0.9s steps(8) infinite;
+}
+
+.visor.load i + i {
+  display: none;
+}
+
+/* crossed-out eyes */
+.visor.dead i {
+  width: 12px;
+  height: 3px;
+  border-radius: 0;
+  background: var(--gold);
+  box-shadow: none;
+  rotate: 45deg;
+}
+
+.visor.dead i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  rotate: 90deg;
 }
 
 .log {
@@ -261,6 +297,21 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
   font-weight: 700;
 }
 
+.line.error {
+  color: #ff6b4a;
+  font-weight: 700;
+}
+
+.line.banner {
+  width: fit-content;
+  margin: 0.25rem 0;
+  padding: 0 0.6rem;
+  color: var(--ink);
+  background: var(--gold);
+  font-weight: 700;
+  text-shadow: none;
+}
+
 .line.progress {
   color: var(--gold);
 }
@@ -290,50 +341,21 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
   animation: sweep 3.2s linear infinite;
 }
 
-@keyframes crt-on {
-  0% {
-    transform: scale(0.02, 0.004);
-    filter: brightness(6);
+@keyframes fade {
+  from {
     opacity: 0;
-  }
-
-  35% {
-    transform: scale(1, 0.008);
-    filter: brightness(4);
-    opacity: 1;
-  }
-
-  70% {
-    transform: scale(1, 1.03);
-    filter: brightness(1.6);
-  }
-
-  100% {
-    transform: none;
-    filter: none;
   }
 }
 
-@keyframes crt-off {
-  0% {
-    transform: none;
-    filter: none;
+@keyframes wink {
+  92% {
+    scale: 1 0.15;
   }
+}
 
-  45% {
-    transform: scale(1, 0.006);
-    filter: brightness(4);
-  }
-
-  80% {
-    transform: scale(0.02, 0.006);
-    filter: brightness(6);
-    opacity: 1;
-  }
-
-  100% {
-    transform: scale(0, 0);
-    opacity: 0;
+@keyframes spin {
+  to {
+    rotate: 360deg;
   }
 }
 

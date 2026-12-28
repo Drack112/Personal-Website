@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { requests } from "@/composables/useRequests";
 import { clips } from "@/data/clips";
 import { nf } from "@/data/icons";
-import { maliceMizerMix, midnightMix } from "@/data/mix";
+import { dronesSoundtrack, maliceMizerMix, midnightMix } from "@/data/mix";
 import { playlistUrl, tokusato, videoCategories } from "@/data/tokusato";
 
 import type { Category } from "../types";
@@ -98,6 +98,33 @@ const fixed: Category[] = [
         },
       },
     ],
+  },
+  {
+    id: "murder-drones",
+    group: "MUSIC",
+    title: "MURDER DRONES",
+    subtitle: "original soundtrack",
+    icon: nf.music,
+    via: {
+      name: dronesSoundtrack.channel,
+      url: dronesSoundtrack.channelUrl,
+      text: "music by",
+    },
+    items: dronesSoundtrack.tracks.map((t, i) => ({
+      num: `TRK${pad(i + 1)}`,
+      title: t.title,
+      thumb: thumbUrl(t.id),
+      theme: "drones" as const,
+      screen: {
+        kind: "youtube" as const,
+        key: t.id,
+        id: t.id,
+        ep: i + 1,
+        playlistId: "",
+        title: t.title,
+        label: `TRK ${pad(i + 1)}`,
+      },
+    })),
   },
   {
     id: "luckyuro-cam",

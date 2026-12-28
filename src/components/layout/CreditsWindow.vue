@@ -44,6 +44,19 @@ const emit = defineEmits<{ close: [] }>()
     </section>
 
     <section>
+      <h3 class="pixel"><span class="nf">{{ nf.robot }}</span> MURDER DRONES</h3>
+      <p><i>Murder Drones</i> © Glitch Productions, created by Liam Vickers. Music by AJ DiSpirito.</p>
+      <p class="dim">
+        V comes from the
+        <a href="https://www.deviantart.com/indie1987/art/SD-V-(Murder-Drones)-Sprite-Sheet-1293440177" target="_blank" rel="noopener">sprite
+          sheet by Indie1987</a>; the visors from the
+        <a href="https://www.deviantart.com/darck12exe/art/Murder-Drone-(1.5)-Base-Sprite-Sheet-1045045098" target="_blank" rel="noopener">base
+          sheet by darck12exe</a>, used as a fan tribute. The remaining scenery, icons and frames were made for this site. Songs play with
+        the official YouTube embed.
+      </p>
+    </section>
+
+    <section>
       <h3 class="pixel"><span class="nf">{{ nf.sparkle }}</span> GOTHIC PIXEL ART</h3>
       <p class="dim">
         The Malice Mizer theme is built with <a href="https://xenophero.itch.io/gothic-rpg-furniture" target="_blank" rel="noopener">Gothic RPG

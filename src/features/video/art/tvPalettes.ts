@@ -77,9 +77,47 @@ const mansion: TvPalette = {
   vfdEdge: '#2e0f17',
 }
 
-export const tvPalettes: Record<Theme, TvPalette> = { original: plastic, mizer: mansion }
+// lab gunmetal, hazard yellow and a violet visor
+const bunker: TvPalette = {
+  ...plastic,
+  line: '#06060a',
+  shadow: '#030306',
+  case0: '#10112a',
+  case1: '#1a1c3e',
+  case2: '#262951',
+  case3: '#343867',
+  case4: '#4c5288',
+  case5: '#7580b4',
+  case6: '#aab6dc',
+  bezel0: '#07070f',
+  bezel1: '#0c0d1c',
+  bezel2: '#13142b',
+  bezel3: '#1d1f40',
+  metal0: '#4b5279',
+  metal1: '#8a99b6',
+  metal2: '#b9c6dd',
+  metal3: '#eef4fb',
+  red: '#fdde14',
+  redGhost: '#26210a',
+  redLo: '#4a3f0c',
+  green: '#8841d0',
+  lime: '#cdaeff',
+  orange: '#b05afc',
+  gold: '#fdde14',
+  cream: '#e4ebf5',
+  teal: '#458ab7',
+  vfd: '#c07bff',
+  vfdGhost: '#1c1033',
+  glow: '#281a4a',
+  glowHi: '#35235f',
+  vfdBox: '#0b0716',
+  vfdEdge: '#251640',
+}
+
+export const tvPalettes: Record<Theme, TvPalette> = { original: plastic, mizer: mansion, drones: bunker }
 
 export const tvStatic: Record<Theme, readonly [number, number, number]> = {
   original: [1, 1.05, 1.1],
   mizer: [1.2, 0.72, 0.8],
+  drones: [0.95, 0.8, 1.25],
 }

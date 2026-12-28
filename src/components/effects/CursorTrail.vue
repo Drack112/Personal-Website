@@ -77,7 +77,8 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
   animation: fall 0.7s linear forwards;
 }
 
-.art :deep(img) {
+.art :deep(img),
+.art :deep(svg) {
   display: block;
   width: 18px;
   height: 22px;

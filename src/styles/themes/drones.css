@@ -1,0 +1,49 @@
+:root[data-theme="drones"] {
+  --ink: #06060a;
+  --night: #0a0a18;
+  --dusk: #15162f;
+  --deep: #201f45;
+  --green: #2b2856;
+  --green-hi: #7a4fc9;
+  --green-lo: #15142c;
+  --orange: #b05afc;
+  --orange-lo: #5e2996;
+  --gold: #fdde14;
+  --lime: #cdaeff;
+  --cream: #e4ebf5;
+  --beige: #9eb9d6;
+  --beige-hi: #c7d4e0;
+  --beige-lo: #5473a1;
+  --muted: #98a3c4;
+  --teal: #458ab7;
+
+  --term: #0d0a1c;
+  --term-panel: #120e26;
+
+  --frame: inset 0 0 0 1px var(--ink);
+  --frame-corners: url("../../assets/drones/frame.png");
+  --frame-outset: 8px;
+  --frame-gap: 1.7rem;
+  --win-blur: none;
+
+  --paper: #d6dfec;
+  --paper-rule: #a5b4cf;
+  --pen: #2a1550;
+  --pen-soft: #59517f;
+
+  --orange-hi: #d9a8ff;
+  --pick: #b05afc;
+  --veil: 6 6 14;
+  --log: #d9dcee;
+  --log-dim: #8086b0;
+  --flare: #f3ebff;
+
+  --menu-shade: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 88%, transparent) 60%, transparent);
+  --menu-idle: 0.82;
+
+  --orb-radius: 34%;
+  --orb-turn: 0deg;
+  --orb-scale: 0.94;
+  --orb-ring: 0 0 0 3px #8a99b6, 0 0 0 5px var(--ink), 0 0 14px 4px color-mix(in srgb, var(--orange) 35%, transparent);
+  --orb-face: linear-gradient(160deg, #343a66, #0f0f20 32%, #07070f);
+}

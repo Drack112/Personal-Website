@@ -16,13 +16,28 @@ export interface Strip {
   seconds: number
 }
 
-/** measured in pixels of a 480x270 view; layers wider than that pan, so width sets the parallax */
-export interface Scene {
-  layers: { src: string; width: number; glow?: string; parts: (Strip & { x: number; y: number })[] }[]
-  /** `axis` is the body centre inside a frame, used to turn around */
-  walker: { x: number; feet: number; walk: Strip & { axis: number }; idle: Strip & { axis: number } }
+/** `axis` is the body centre inside a frame, used to turn around; `lift` raises it off the ground */
+type Pose = Strip & { axis: number; lift?: number }
+
+/** one step of the character's routine; the camera only travels during `move` */
+interface Act {
+  pose: Pose
+  lasts: number
+  move?: 'out' | 'back'
+  flip?: boolean
 }
 
+/** measured in pixels of a 480x270 view; layers wider than that pan, so width sets the parallax */
+export interface Scene {
+  /** tiles half the size of the view, falling in front of everything */
+  snow?: { src: string; seconds: number }[]
+  layers: { src: string; width: number; glow?: string; parts: (Strip & { x: number; y: number })[] }[]
+  /** `acts` play in order and loop */
+  walker: { x: number; feet: number; acts: Act[] }
+}
+
+const walk = { src: alucardWalk, w: 61.4, h: 104, frames: 9, seconds: 1.35, axis: 36 }
+const idle = { src: alucardIdle, w: 50.1, h: 104, frames: 17, seconds: 1.9, axis: 27 }
 const wheel = { src: chandelier, y: 0, w: 74, h: 87, frames: 24 }
 
 export const vampireHall: Scene = {
@@ -44,7 +59,11 @@ export const vampireHall: Scene = {
   walker: {
     x: 218,
     feet: 251,
-    walk: { src: alucardWalk, w: 61.4, h: 104, frames: 9, seconds: 1.35, axis: 36 },
-    idle: { src: alucardIdle, w: 50.1, h: 104, frames: 17, seconds: 1.9, axis: 27 },
+    acts: [
+      { pose: walk, lasts: 12, move: 'out' },
+      { pose: idle, lasts: 4 },
+      { pose: walk, lasts: 12, move: 'back', flip: true },
+      { pose: idle, lasts: 4, flip: true },
+    ],
   },
 }

@@ -83,4 +83,45 @@ const lacquer: WalkmanPalette = {
   print: '#a8854a',
 }
 
-export const walkmanPalettes: Record<Theme, WalkmanPalette> = { original: plastic, mizer: lacquer }
+// drone shell: black visor, cold steel, violet LEDs and hazard yellow
+const shell: WalkmanPalette = {
+  line: '#06060a',
+  shadow: '#030306',
+  body0: '#0e0f22',
+  body1: '#15162f',
+  body2: '#20224a',
+  body3: '#33376a',
+  body4: '#5b63a0',
+  body5: '#8a99b6',
+  metal0: '#4b5279',
+  metal1: '#8a99b6',
+  metal2: '#b9c6dd',
+  metal3: '#eef4fb',
+  orange: '#8841d0',
+  orangeHi: '#b05afc',
+  orangeLo: '#5e2996',
+  orangeDk: '#33135a',
+  gold: '#fdde14',
+  lime: '#cdaeff',
+  cream: '#e4ebf5',
+  beige: '#9eb9d6',
+  window: '#07070f',
+  shell0: '#12122a',
+  shell1: '#1e1f3f',
+  shell2: '#31335f',
+  shell3: '#6f78a8',
+  tape: '#2c1450',
+  tapeHi: '#7a3fc4',
+  lcd: '#0f0920',
+  lcdEdge: '#2c1a4e',
+  lcdGhost: '#1c1036',
+  lcdOn: '#c07bff',
+  cable: '#3a2a66',
+  paper: '#d6dfec',
+  paperRule: '#b7c4da',
+  paperEdge: '#7f8db0',
+  reel: '#07070f',
+  print: '#fdde14',
+}
+
+export const walkmanPalettes: Record<Theme, WalkmanPalette> = { original: plastic, mizer: lacquer, drones: shell }

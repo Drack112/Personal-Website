@@ -1,5 +1,12 @@
 import circle from "@/assets/shapes/circle.svg?raw";
 import cross from "@/assets/shapes/cross.svg?raw";
+import battery from "@/assets/drones/icons/battery.png";
+import flake from "@/assets/drones/icons/flake.png";
+import hunt from "@/assets/drones/icons/hunt.png";
+import solver from "@/assets/drones/icons/solver.png";
+import visor from "@/assets/drones/icons/visor.png";
+import skull from "@/assets/drones/skull.svg?raw";
+import solverMark from "@/assets/drones/solver.svg?raw";
 import memphis from "@/assets/shapes/memphis.svg?raw";
 import square from "@/assets/shapes/square.svg?raw";
 import squiggle from "@/assets/shapes/squiggle.svg?raw";
@@ -13,6 +20,7 @@ import rose from "@/assets/vampire/icons/rose.png";
 import ruby from "@/assets/vampire/icons/ruby.png";
 import vampire from "@/assets/vampire/icons/vampire.png";
 
+import { copperNine } from "./copperNine";
 import { vampireHall, type Scene } from "./vampireHall";
 
 export type PadButton = "✕" | "○" | "△" | "□";
@@ -42,7 +50,7 @@ export interface ThemeSpec {
 
 const img = (src: string) => `<img src="${src}" alt="">`;
 
-export type Theme = "original" | "mizer";
+export type Theme = "original" | "mizer" | "drones";
 
 export const themes: Record<Theme, ThemeSpec> = {
   original: {
@@ -84,5 +92,23 @@ export const themes: Record<Theme, ThemeSpec> = {
     colors: ["var(--orange)"],
     falling: true,
     disc: ["#7d1129", "#c9a961"],
+  },
+  drones: {
+    name: "DRONES",
+    noise: [0.95, 0.75, 1.25],
+    scene: copperNine,
+    pad: { "△": solver, "○": visor, "✕": hunt, "□": battery },
+    badge: battery,
+    shapes: [
+      { svg: img(flake), size: [12, 22] },
+      { svg: img(flake), size: [12, 22] },
+      { svg: solverMark, size: [22, 40] },
+      { svg: skull, size: [18, 30] },
+      { svg: img(battery), size: [18, 28] },
+      { svg: img(hunt), size: [18, 28] },
+    ],
+    colors: ["var(--orange)", "var(--gold)", "var(--lime)"],
+    falling: true,
+    disc: ["#5e2996", "#fdde14"],
   },
 };

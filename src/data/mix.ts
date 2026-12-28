@@ -13,3 +13,17 @@ export const maliceMizerMix = {
   channel: 'Quboey',
   channelUrl: 'https://www.youtube.com/@Quboey',
 }
+
+export const dronesSoundtrack = {
+  channel: 'AJ DiSpirito',
+  channelUrl: 'https://www.youtube.com/@AJDiSpirito',
+  tracks: [
+    { id: 'D7_2_j6-VfQ', title: 'BITE ME (feat. Zephyrianna)' },
+    { id: '0INq_Wu9BJE', title: 'Disassembly Required' },
+    { id: 'xzi4eX3cOZo', title: 'Eternal Dream (feat. Elsie Lovelock)' },
+    { id: 'CLpKbBgPNeQ', title: 'Eternal DESTROYER' },
+    { id: '9GgPYa7Y9e4', title: 'FOREVER (The Full Version)' },
+    { id: 'KpEhFyF0IpY', title: 'Pilot mini soundtrack' },
+    { id: 'rzi2QXgWIWw', title: 'Soundtrack volume 1' },
+  ],
+}

@@ -137,6 +137,7 @@ const shineId = computed(() => `shine-${hash.value.toString(36)}`)
   width: 30px;
   height: 48px;
   rotate: -24deg;
+  object-fit: contain;
   image-rendering: pixelated;
   pointer-events: none;
 }
