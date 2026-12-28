@@ -31,6 +31,13 @@
   --pen: #2b2a55;
   --pen-soft: #6a6488;
 
+  --orange-hi: #e0914a;
+  --pick: var(--lime);
+  --veil: 6 17 16;
+  --log: #d3dcd3;
+  --log-dim: #7f9d95;
+  --flare: #fffbe0;
+
   --menu-shade: none;
   --menu-idle: 0.55;
 

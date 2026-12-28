@@ -95,7 +95,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(6, 17, 16, 0.8);
+  background: rgb(var(--veil) / 0.8);
 }
 
 .overlay-enter-active,

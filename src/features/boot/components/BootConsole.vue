@@ -169,7 +169,7 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: rgba(7, 16, 14, 0.93);
+  background: rgb(var(--veil) / 0.93);
   box-shadow:
     0 0 0 3px var(--ink),
     inset 0 0 0 3px var(--green-hi),
@@ -225,7 +225,7 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
   padding: 0.8rem 1rem;
   font-size: 0.78rem;
   line-height: 1.45;
-  color: #d3dcd3;
+  color: var(--log);
   text-shadow: 0 0 6px color-mix(in srgb, var(--lime) 35%, transparent);
   scrollbar-width: none;
 }
@@ -236,7 +236,7 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
 }
 
 .ts {
-  color: #7f9d95;
+  color: var(--log-dim);
 }
 
 .st {

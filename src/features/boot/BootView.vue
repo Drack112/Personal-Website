@@ -2,9 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
+import PadIcon from '@/components/ui/PadIcon.vue'
 import { useGithub } from '@/composables/useGithub'
 import { settings } from '@/composables/useSettings'
 import { sfx } from '@/composables/useSound'
+import { theme } from '@/composables/useTheme'
+import { themes, type PadButton } from '@/data/themes'
 import { markBooted } from '@/lib/boot'
 import { profile } from '@/data/profile'
 
@@ -12,6 +15,7 @@ import BootConsole from './components/BootConsole.vue'
 
 type Phase = 'start' | 'intro' | 'logo' | 'console' | 'off'
 
+const pads: PadButton[] = ['△', '○', '✕', '□']
 const BOOM_LANDS_AT = 0.6
 const CONSOLE_AT = 2.8
 const FAILSAFE_FINISH_AT = 16
@@ -92,7 +96,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="boot" :class="`phase-${phase}`">
     <button v-if="phase === 'start'" type="button" class="start" @click="startBoot">
-      <span class="shapes" aria-hidden="true"><b>△</b><b>○</b><b>✕</b><b>□</b></span>
+      <span class="shapes" aria-hidden="true"><b v-for="b in pads" :key="b" :class="{ art: themes[theme].pad }"><PadIcon :button="b" /></b></span>
       <span class="press pixel">PRESS START</span>
       <span class="sub">click, tap or press Enter · sound on</span>
     </button>
@@ -127,7 +131,7 @@ onBeforeUnmount(() => {
 }
 
 .boot:not(.phase-start) {
-  background: rgba(4, 11, 10, 0.55);
+  background: rgb(var(--veil) / 0.55);
 }
 
 .start {
@@ -136,9 +140,9 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 1.2rem;
   border: 0;
-  background: none;
+  background: var(--menu-shade);
   color: var(--cream);
-  padding: 3rem;
+  padding: 3rem 5rem;
 }
 
 .shapes {
@@ -150,6 +154,16 @@ onBeforeUnmount(() => {
 
 .shapes b {
   animation: float 2.4s ease-in-out infinite;
+}
+
+.shapes .art {
+  position: relative;
+  width: 56px;
+  height: 64px;
+}
+
+.shapes .art :deep(img) {
+  image-rendering: pixelated;
 }
 
 .shapes b:nth-child(1) {
@@ -207,7 +221,7 @@ onBeforeUnmount(() => {
   z-index: 1;
   text-align: center;
   padding: 2.5rem 3.5rem;
-  background: radial-gradient(ellipse at center, rgba(4, 11, 10, 0.75) 30%, transparent 70%);
+  background: radial-gradient(ellipse at center, rgb(var(--veil) / 0.75) 30%, transparent 70%);
 }
 
 .logo h1 {
@@ -250,7 +264,7 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  background: radial-gradient(circle at center, #fffbe0, color-mix(in srgb, var(--gold) 50%, transparent) 40%, transparent 75%);
+  background: radial-gradient(circle at center, var(--flare), color-mix(in srgb, var(--gold) 50%, transparent) 40%, transparent 75%);
   mix-blend-mode: screen;
   animation: flash 0.9s ease-out both;
 }
@@ -283,7 +297,7 @@ onBeforeUnmount(() => {
 
 @keyframes glow {
   50% {
-    color: #fffbe0;
+    color: var(--flare);
     transform: translateY(-3px);
   }
 }

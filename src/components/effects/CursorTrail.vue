@@ -2,12 +2,15 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { settings } from '@/composables/useSettings'
+import { theme } from '@/composables/useTheme'
+import { themes } from '@/data/themes'
 
 interface Spark {
   id: number
   x: number
   y: number
   glyph: string
+  art?: string
   color: string
   drift: number
 }
@@ -25,11 +28,13 @@ function onMove(e: PointerEvent) {
   const now = performance.now()
   if (now - last < 45) return
   last = now
+  const { pad, shapes } = themes[theme.value]
   const spark: Spark = {
     id: id++,
     x: e.clientX,
     y: e.clientY,
     glyph: GLYPHS[id % GLYPHS.length]!,
+    art: pad && shapes[id % shapes.length]!.svg,
     color: COLORS[id % COLORS.length]!,
     drift: Math.round((Math.random() - 0.5) * 30),
   }
@@ -50,7 +55,7 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
       :key="s.id"
       class="spark"
       :style="{ left: `${s.x + 14}px`, top: `${s.y + 16}px`, color: s.color, '--drift': `${s.drift}px` }"
-    >{{ s.glyph }}</span>
+    ><span v-if="s.art" class="art" v-html="s.art" /><template v-else>{{ s.glyph }}</template></span>
   </div>
 </template>
 
@@ -70,6 +75,14 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
   font-weight: 700;
   text-shadow: 1px 1px 0 var(--ink);
   animation: fall 0.7s linear forwards;
+}
+
+.art :deep(img) {
+  display: block;
+  width: 18px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
 @keyframes fall {

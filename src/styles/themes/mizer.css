@@ -31,6 +31,13 @@
   --pen: #3a0a18;
   --pen-soft: #74454a;
 
+  --orange-hi: #f08a9b;
+  --pick: #e0243f;
+  --veil: 10 3 7;
+  --log: #e6d6d6;
+  --log-dim: #9c7a84;
+  --flare: #ffe3e0;
+
   --menu-shade: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 90%, transparent) 60%, transparent);
   --menu-idle: 0.82;
 

@@ -82,7 +82,7 @@ function onClick(e: MouseEvent) {
 
 .bbtn.orange {
   --face: var(--orange);
-  --hi: #e0914a;
+  --hi: var(--orange-hi);
   --lo: var(--orange-lo);
   --fg: var(--ink);
 }

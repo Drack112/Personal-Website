@@ -95,7 +95,7 @@ function close() {
   font-weight: 700;
   box-shadow:
     0 0 0 2px var(--ink),
-    inset 2px 2px 0 #e0914a,
+    inset 2px 2px 0 var(--orange-hi),
     inset -2px -2px 0 var(--orange-lo);
 }
 

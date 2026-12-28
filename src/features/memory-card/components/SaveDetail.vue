@@ -69,7 +69,7 @@ const emit = defineEmits<{ close: [] }>()
   display: grid;
   place-items: center;
   padding: calc(var(--bar-h) + 1rem) 1rem calc(var(--hint-h) + 1rem);
-  background: rgba(6, 17, 16, 0.7);
+  background: rgb(var(--veil) / 0.7);
 }
 
 .overlay-enter-active,

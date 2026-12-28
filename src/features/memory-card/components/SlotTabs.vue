@@ -66,7 +66,7 @@ const emit = defineEmits<{ select: [slot: Slot] }>()
     0 0 0 3px var(--ink),
     inset 3px 3px 0 var(--green-hi),
     inset -3px -3px 0 var(--green-lo),
-    0 0 18px color-mix(in srgb, var(--lime) 35%, transparent);
+    0 0 18px color-mix(in srgb, var(--pick) 35%, transparent);
 }
 
 .chip {

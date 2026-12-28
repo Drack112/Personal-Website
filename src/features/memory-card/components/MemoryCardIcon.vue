@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { theme } from '@/composables/useTheme'
+import { themes } from '@/data/themes'
+
 import type { Media } from '../saves'
 
 const MEDIA: Media[] = ['cart', 'disc', 'tape', 'floppy']
@@ -27,6 +30,10 @@ const shineId = computed(() => `shine-${hash.value.toString(36)}`)
 
 <template>
   <div class="save" :class="{ selected }" :style="{ '--c': color }">
+    <template v-if="selected && themes[theme].badge">
+      <i class="aura" />
+      <img class="ornament" :src="themes[theme].badge" alt="" />
+    </template>
     <div class="stage">
       <div class="media" :class="kind">
         <svg v-if="kind === 'cart'" viewBox="0 0 64 64" aria-hidden="true">
@@ -108,9 +115,30 @@ const shineId = computed(() => `shine-${hash.value.toString(36)}`)
 }
 
 .save.selected {
-  background: color-mix(in srgb, var(--lime) 12%, transparent);
-  border-color: var(--lime);
-  box-shadow: 0 0 0 3px var(--ink), 0 0 24px color-mix(in srgb, var(--lime) 35%, transparent);
+  background: color-mix(in srgb, var(--pick) 12%, transparent);
+  border-color: var(--pick);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 24px color-mix(in srgb, var(--pick) 35%, transparent);
+}
+
+.aura {
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pick) 45%, transparent), transparent);
+  box-shadow: 0 0 34px 6px color-mix(in srgb, var(--pick) 70%, transparent);
+  animation: beat 2.2s steps(8) infinite alternate;
+}
+
+.ornament {
+  position: absolute;
+  z-index: 1;
+  left: -15px;
+  top: -18px;
+  width: 30px;
+  height: 48px;
+  rotate: -24deg;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
 .stage {
@@ -324,6 +352,12 @@ svg * {
   background: var(--orange);
   color: var(--ink);
   box-shadow: 0 0 0 2px var(--ink);
+}
+
+@keyframes beat {
+  from {
+    opacity: 0.35;
+  }
 }
 
 @keyframes spin {
