@@ -36,6 +36,8 @@ export interface Scene {
   /** tiles half the size of the view, falling in front of everything */
   snow?: { src: string; seconds: number }[]
   layers: { src: string; width: number; glow?: string; parts: (Strip & { x: number; y: number })[] }[]
+  /** spot on the front layer that hides this theme's menu save, and how it answers a touch */
+  secret: { x: number; y: number; w: number; h: number; hunt: 'echo' | 'knock' }
   /** `acts` play in order and loop, until something calls the character: a menu pick, a click or a long silence */
   walker: { x: number; feet: number; acts: Act[]; look: Pose; clicked: Pose[]; rest: Pose }
 }
@@ -62,6 +64,7 @@ export const vampireHall: Scene = {
       ],
     },
   ],
+  secret: { x: 252, y: 95, w: 124, h: 140, hunt: 'echo' },
   walker: {
     x: 218,
     feet: 251,

@@ -44,6 +44,12 @@ const emit = defineEmits<{ close: [] }>()
     </section>
 
     <section>
+      <h3 class="pixel"><span class="nf">{{ nf.music }}</span> HELLSING</h3>
+      <p><i>A Left Foot Trapped in a Sensual Seduction</i> by Yasushi Ishii, from <i>Hellsing</i> © Kouta Hirano, Shonen Gahosha.</p>
+      <p class="dim">The piano plays a fan-made MIDI of the intro.</p>
+    </section>
+
+    <section>
       <h3 class="pixel"><span class="nf">{{ nf.robot }}</span> MURDER DRONES</h3>
       <p><i>Murder Drones</i> © Glitch Productions, created by Liam Vickers. Music by AJ DiSpirito.</p>
       <p class="dim">

@@ -5,6 +5,8 @@ import { settings } from '@/composables/useSettings'
 import { menuPick, overlayOpen } from '@/composables/useUi'
 import type { Pose, Scene } from '@/data/vampireHall'
 
+import { BUSY } from './useHotspot'
+
 interface Reaction {
   id: number
   kind: 'look' | 'click' | 'rest'
@@ -16,7 +18,6 @@ const LOOK_MS = 1800
 const SLEEP_AFTER_MS = 40_000
 const HURRY = 2.2
 const HURRY_MS = 1200
-const BUSY = 'button, a, input, aside, header, footer, [role="dialog"], .mini'
 
 /** Pauses the routine while the character answers the visitor. Only works while the scene is `awake`. */
 export function useReactions(room: Ref<HTMLElement | undefined>, walker: () => Scene['walker'], awake: () => boolean) {
@@ -108,5 +109,5 @@ export function useReactions(room: Ref<HTMLElement | undefined>, walker: () => S
     ;[lookTimer, hurryTimer, sleepTimer].forEach((t) => window.clearTimeout(t))
   })
 
-  return { now, done }
+  return { now, done, touches }
 }

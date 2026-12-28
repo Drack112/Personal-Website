@@ -2,7 +2,10 @@
 import { computed, ref, useId } from 'vue'
 
 import type { Pose, Scene, Strip } from '@/data/vampireHall'
+import { PIPES, useEcho } from '@/features/secrets/hunts/useEcho'
+import { useKnock } from '@/features/secrets/hunts/useKnock'
 
+import { useHotspot } from './useHotspot'
 import { useReactions } from './useReactions'
 
 const W = 480
@@ -59,19 +62,41 @@ const stand = (s: Pose, flip?: boolean) => {
   }
 }
 
+const front = props.scene.layers[props.scene.layers.length - 1]!
 const room = ref<HTMLElement>()
-const { now, done } = useReactions(room, () => props.scene.walker, () => props.lit)
+const { now, done, touches } = useReactions(room, () => props.scene.walker, () => props.lit)
+
+const { x, y, w, h, hunt } = props.scene.secret
+const { lit: answer, on: waiting, touch } = hunt === 'echo' ? useEcho('mizer-menu') : useKnock('drones-menu')
+const parts = hunt === 'echo' ? PIPES : 1
+const flash = computed(() => ({
+  left: pct(x + (answer.value * w) / parts, front.width),
+  top: pct(y, H),
+  width: pct(w / parts, front.width),
+  height: pct(h, H),
+}))
+
+useHotspot((e) => {
+  const el = room.value?.querySelector('.layer:last-of-type')
+  if (!props.lit || !el || (!waiting.value && touches(e))) return
+  const r = el.getBoundingClientRect()
+  const px = r.height / H
+  const [dx, dy] = [(e.clientX - r.left) / px - x, (e.clientY - r.top) / px - y]
+  if (dx > 0 && dx < w && dy > 0 && dy < h) touch(Math.floor((dx / w) * parts))
+})
 </script>
 
 <template>
-  <div ref="room" class="room" :class="{ held: now }" :style="{ '--lap': `${lap}s`, '--camera': `${id}-camera` }">
+  <div ref="room" class="room" :class="{ held: now || waiting }" :style="{ '--lap': `${lap}s`, '--camera': `${id}-camera` }">
     <div v-for="l in scene.layers" :key="l.src" class="layer" :style="{ width: pct(l.width, W), '--pan': pct(W - l.width, l.width) }">
       <i class="fill" :style="css(l.src)" />
       <i v-if="l.glow" class="fill glow" :style="css(l.glow)" />
       <i v-for="(p, i) in l.parts" :key="i" class="strip" :style="strip(p, p.x, p.y, l.width)" />
+      <i v-if="l === front && answer >= 0" class="answer" :class="hunt" :style="flash" />
     </div>
     <i v-for="(a, i) in acts" :key="i" class="strip act" :class="{ still: i === still }" :style="{ ...stand(a.pose, a.flip), animationName: `${id}-${i}` }" />
     <i v-if="now" :key="now.id" class="strip" :class="{ once: now.kind === 'click' }" :style="stand(now.pose, now.flip)" @animationend="done" />
+    <i v-else-if="waiting" class="strip" :style="stand(scene.walker.look)" />
     <span v-if="now?.kind === 'rest'" class="snore pixel" :style="{ left: pct(scene.walker.x, W), top: pct(scene.walker.feet - now.pose.h, H) }"><b>z</b><b>z</b><b>z</b></span>
     <i v-for="s in scene.snow" :key="s.src" class="snow" :style="{ ...css(s.src), animationDuration: `${s.seconds}s` }" />
   </div>
@@ -106,6 +131,18 @@ const { now, done } = useReactions(room, () => props.scene.walker, () => props.l
 .fill {
   inset: 0;
   background-size: 100% 100%;
+}
+
+.answer {
+  position: absolute;
+  background: linear-gradient(transparent, var(--gold) 30%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0.75;
+}
+
+.answer.knock {
+  background: var(--gold);
+  opacity: 0.35;
 }
 
 .snow {

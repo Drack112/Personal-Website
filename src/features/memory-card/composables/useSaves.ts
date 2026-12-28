@@ -1,8 +1,12 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 
 import { useGithub } from '@/composables/useGithub'
+import { found } from '@/composables/useSecrets'
 import { fallbackIcon, languageIcon } from '@/data/icons'
 import { experience, featuredRepos } from '@/data/profile'
+import { secrets } from '@/data/secrets'
+import { themes } from '@/data/themes'
+import { isOn } from '@/features/secrets/perks'
 
 import { kb, months, stamp, ym, type Media, type Save, type Slot } from '../saves'
 
@@ -55,15 +59,26 @@ export function useSaves(slot: MaybeRefOrGetter<Slot>) {
     })),
   )
 
-  const saves = computed(() =>
-    toValue(slot) === 'github' ? githubSaves.value : careerSaves.value,
+  const secretSaves = computed<Save[]>(() =>
+    secrets.map((secret, index) => {
+      const at = found.value[secret.id]
+      const media = CAREER_MEDIA[index % CAREER_MEDIA.length]
+      if (!at) return { id: secret.id, label: '???', glyph: '?', color: 'var(--muted)', media, date: '???', size: '???', locked: true }
+      return { id: secret.id, label: secret.label, glyph: secret.glyph, color: themes[secret.theme].disc[1], media, date: stamp(at), size: '1 KB', badge: isOn(secret) ? 'ON' : undefined, secret }
+    }),
   )
 
+  const saves = computed(() => ({ github: githubSaves, career: careerSaves, secrets: secretSaves })[toValue(slot)].value)
+
+  const count = computed(() => saves.value.filter((s) => !s.locked).length)
+
   const used = computed(() =>
-    toValue(slot) === 'github'
+    toValue(slot) === 'secrets'
+      ? `${secrets.length - count.value} missing`
+      : toValue(slot) === 'github'
       ? `${kb(repos.value.reduce((total, repo) => total + repo.size, 0))} used`
       : `${months(experience[experience.length - 1]?.start ?? '', null)} of saves`,
   )
 
-  return { saves, used }
+  return { saves, count, used }
 }

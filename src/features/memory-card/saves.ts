@@ -2,8 +2,11 @@ import dayjs from 'dayjs'
 
 import type { Repo } from '@/composables/useGithub'
 import type { Experience } from '@/data/profile'
+import type { Secret } from '@/data/secrets'
 
-export type Slot = 'github' | 'career'
+export type Slot = 'github' | 'career' | 'secrets'
+
+export const SLOTS: Slot[] = ['github', 'career', 'secrets']
 
 export type Media = 'cart' | 'disc' | 'tape' | 'floppy'
 
@@ -18,6 +21,9 @@ export interface Save {
   size: string
   repo?: Repo
   job?: Experience
+  secret?: Secret
+  /** a secret nobody found yet */
+  locked?: boolean
 }
 
 export const ym = (value: string) => dayjs(value).format('MMM YYYY')

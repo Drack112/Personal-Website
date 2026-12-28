@@ -15,11 +15,11 @@ const emit = defineEmits<{ load: [] }>()
     <p class="info-title pixel">{{ save.label }}</p>
     <dl>
       <div>
-        <dt>{{ save.repo ? 'last save' : 'period' }}</dt>
+        <dt>{{ save.job ? 'period' : save.repo ? 'last save' : 'found' }}</dt>
         <dd>{{ save.date }}</dd>
       </div>
       <div>
-        <dt>{{ save.repo ? 'size' : 'time' }}</dt>
+        <dt>{{ save.job ? 'time' : 'size' }}</dt>
         <dd>{{ save.size }}</dd>
       </div>
       <div v-if="save.repo">
@@ -31,12 +31,13 @@ const emit = defineEmits<{ load: [] }>()
         <dd>{{ save.job.role }}</dd>
       </div>
     </dl>
-    <p class="info-desc">
+    <p v-if="!save.locked" class="info-desc">
       {{ save.repo
         ? featuredRepos[save.repo.name] || save.repo.description || 'No description.'
-        : save.job?.summary || save.job?.domain }}
+        : save.job ? save.job.summary || save.job.domain : save.secret?.text }}
     </p>
-    <BevelButton variant="orange" small :icon="nf.save" @click="emit('load')">LOAD SAVE</BevelButton>
+    <p v-if="save.secret" class="does">{{ save.secret.does }}</p>
+    <BevelButton v-if="!save.locked" variant="orange" small :icon="nf.save" @click="emit('load')">{{ save.badge === 'ON' ? 'STOP' : 'LOAD SAVE' }}</BevelButton>
   </aside>
 </template>
 
@@ -80,6 +81,12 @@ dt {
 dd {
   margin: 0;
   color: var(--cream);
+}
+
+.does {
+  margin: 0 0 1rem;
+  font-size: 0.82rem;
+  color: var(--gold);
 }
 
 .info-desc {

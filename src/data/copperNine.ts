@@ -51,6 +51,7 @@ export const copperNine: Scene = {
       ],
     },
   ],
+  secret: { x: 580, y: 135, w: 150, h: 95, hunt: 'knock' },
   walker: {
     x: 218,
     feet: 246,

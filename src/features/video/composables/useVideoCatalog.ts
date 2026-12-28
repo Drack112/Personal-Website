@@ -1,6 +1,7 @@
 import { computed } from "vue";
 
 import { requests } from "@/composables/useRequests";
+import { found } from "@/composables/useSecrets";
 import { clips } from "@/data/clips";
 import { nf } from "@/data/icons";
 import { dronesSoundtrack, maliceMizerMix, midnightMix } from "@/data/mix";
@@ -110,7 +111,7 @@ const fixed: Category[] = [
       url: dronesSoundtrack.channelUrl,
       text: "music by",
     },
-    items: dronesSoundtrack.tracks.map((t, i) => ({
+    items: [...dronesSoundtrack.tracks, dronesSoundtrack.hidden].map((t, i) => ({
       num: `TRK${pad(i + 1)}`,
       title: t.title,
       thumb: thumbUrl(t.id),
@@ -169,8 +170,19 @@ function requestsCategory(): Category {
   };
 }
 
+/** the drones shelf with the hidden track on it */
+export const knifeShelf = fixed.find((c) => c.id === "murder-drones")!;
+const knife = dronesSoundtrack.hidden.id;
+const plainShelf = {
+  ...knifeShelf,
+  items: knifeShelf.items.filter((i) => i.screen.key !== knife),
+};
+
 export function useVideoCatalog() {
-  return computed<Category[]>(() =>
-    requests.value.length ? [...fixed, requestsCategory()] : fixed,
-  );
+  return computed<Category[]>(() => {
+    const shelves = found.value["drones-music"]
+      ? fixed
+      : fixed.map((c) => (c === knifeShelf ? plainShelf : c));
+    return requests.value.length ? [...shelves, requestsCategory()] : shelves;
+  });
 }

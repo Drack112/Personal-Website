@@ -47,7 +47,7 @@ function onOpenCookie() {
 function onKey(e: KeyboardEvent) {
   if (!open.value) {
     const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
-    if (!typing && (e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey && !e.altKey && document.querySelector('.top')) {
+    if (!typing && !overlayOpen.value && (e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey && !e.altKey && document.querySelector('.top')) {
       e.preventDefault()
       void show()
     }

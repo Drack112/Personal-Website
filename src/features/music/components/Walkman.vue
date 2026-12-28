@@ -8,6 +8,7 @@ import { theme } from '@/composables/useTheme'
 import { themes } from '@/data/themes'
 import { place, type Pixels } from '@/lib/pixel'
 import { nf } from '@/data/icons'
+import TapeCuts from '@/features/secrets/hunts/TapeCuts.vue'
 
 import { LAYOUTS, drawWalkman, type Key } from '../art/walkmanArt'
 import { useDeck } from '../composables/useDeck'
@@ -43,6 +44,7 @@ const {
   pick,
   fullSong,
 } = useDeck()
+
 const narrow = useMediaQuery('(max-width: 600px)')
 
 const layoutName = computed<keyof typeof LAYOUTS>(() => (narrow.value ? 'stacked' : 'wide'))
@@ -76,7 +78,10 @@ const spot = (r: { x: number; y: number; w: number; h: number }) => place(r, L.v
         <PixelCanvas :key="layoutName" class="art" :width="L.W" :height="L.H" :draw="draw" :fps="15" />
 
         <img v-if="themes[theme].badge" class="badge" :src="themes[theme].badge" :style="spot(L.badge)" alt="" draggable="false" />
-        <CassetteLabel :style="spot(L.label)" :track="shown" :cover-url="coverUrl" :offline="offline" />
+        <TapeCuts v-if="theme === 'drones'" :style="spot(L.label)">
+          <CassetteLabel :track="shown" :cover-url="coverUrl" :offline="offline" />
+        </TapeCuts>
+        <CassetteLabel v-else :style="spot(L.label)" :track="shown" :cover-url="coverUrl" :offline="offline" />
 
         <button v-for="k in L.keys" :key="k.id" type="button" class="key" :style="spot(k)"
           :aria-label="KEY_LABELS[k.id]" :aria-pressed="k.id === 'play' ? down === 'play' : undefined"

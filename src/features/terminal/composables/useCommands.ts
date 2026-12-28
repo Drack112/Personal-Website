@@ -2,7 +2,8 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { sfx } from '@/composables/useSound'
-import { setTheme } from '@/composables/useTheme'
+import { reveal } from '@/composables/useSecrets'
+import { setTheme, theme } from '@/composables/useTheme'
 import { profile, stack } from '@/data/profile'
 
 import { gopher } from '../terminalArt'
@@ -101,6 +102,12 @@ export function useCommands(close: () => void) {
     setTheme('drones')
   }
 
+  function trueName(line: string) {
+    if (line === 'alucard') return say('he is busy. he also says you are reading it backwards', 'note')
+    close()
+    reveal('mizer-system')
+  }
+
   function run(raw: string) {
     const line = raw.trim()
     say(line, 'cmd')
@@ -108,6 +115,7 @@ export function useCommands(close: () => void) {
     history.unshift(line)
     historyPos = -1
     if (/^bite\s*me\W*$/i.test(line)) return biteMe()
+    if (theme.value === 'mizer' && /^(alucard|dracula)$/i.test(line)) return trueName(line.toLowerCase())
     const [name, ...args] = line.split(/\s+/)
     const cmd = commands[name!.toLowerCase()]
     if (cmd) {

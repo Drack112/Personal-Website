@@ -6,14 +6,17 @@ import { useResizeObserver } from '@vueuse/core'
 import { useGithub } from '@/composables/useGithub'
 import { useMenuNav } from '@/composables/useMenuNav'
 import { sfx } from '@/composables/useSound'
+import { overlayOpen } from '@/composables/useUi'
 import { nf } from '@/data/icons'
+
+import { toggle } from '@/features/secrets/perks'
 
 import MemoryCardIcon from './components/MemoryCardIcon.vue'
 import SaveDetail from './components/SaveDetail.vue'
 import SaveInfo from './components/SaveInfo.vue'
 import SlotTabs from './components/SlotTabs.vue'
 import { useSaves } from './composables/useSaves'
-import type { Save, Slot } from './saves'
+import { SLOTS, type Save, type Slot } from './saves'
 
 const SLOT_WIDTH = 132
 
@@ -22,10 +25,10 @@ const router = useRouter()
 const { loading, error } = useGithub()
 
 const slot = computed<Slot>(() =>
-  route.params.slot === 'career' ? 'career' : 'github',
+  SLOTS.find((s) => s === route.params.slot) ?? 'github',
 )
 
-const { saves, used } = useSaves(slot)
+const { saves, count, used } = useSaves(slot)
 
 const grid = ref<HTMLElement>()
 const columns = ref(5)
@@ -53,6 +56,12 @@ watch(slot, () => {
 function openSave(index: number) {
   const save = saves.value[index]
   if (!save) return
+  if (save.locked) return sfx.error()
+  if (save.secret) {
+    nav.index.value = index
+    sfx.tape()
+    return toggle(save.secret)
+  }
 
   nav.index.value = index
   open.value = save
@@ -71,6 +80,7 @@ function switchSlot(next: Slot) {
 }
 
 function onKey(event: KeyboardEvent) {
+  if (overlayOpen.value) return
   if (open.value && ['Escape', 'Backspace'].includes(event.key)) {
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -79,16 +89,11 @@ function onKey(event: KeyboardEvent) {
     return
   }
 
-  if (!open.value && ['1', '2', 'Tab'].includes(event.key)) {
+  if (!open.value && ['1', '2', '3', 'Tab'].includes(event.key)) {
     event.preventDefault()
 
-    const next = event.key === '1'
-      ? 'github'
-      : event.key === '2'
-        ? 'career'
-        : slot.value === 'github' ? 'career' : 'github'
-
-    switchSlot(next)
+    const next = event.key === 'Tab' ? SLOTS.indexOf(slot.value) + 1 : Number(event.key) - 1
+    switchSlot(SLOTS[next % SLOTS.length]!)
   }
 }
 
@@ -98,7 +103,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
 
 <template>
   <div class="mc">
-    <SlotTabs :active="slot" :count="saves.length" :used="used" @select="switchSlot" />
+    <SlotTabs :active="slot" :count="count" :used="used" @select="switchSlot" />
 
     <div class="layout">
       <div ref="grid" class="grid" :style="{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }">
@@ -108,7 +113,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
         </p>
         <button v-for="(s, i) in saves" :key="s.id" type="button" class="slot-btn" :aria-label="`${s.label}, ${s.date}`"
           @pointerenter="nav.hover(i)" @focus="nav.hover(i)" @click="openSave(i)">
-          <MemoryCardIcon :glyph="s.glyph" :color="s.color" :label="s.label" :badge="s.badge" :media="s.media"
+          <MemoryCardIcon :glyph="s.glyph" :color="s.color" :label="s.label" :badge="s.badge" :media="s.media" :locked="s.locked"
             :selected="i === nav.index.value" />
         </button>
       </div>

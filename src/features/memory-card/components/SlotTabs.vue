@@ -2,6 +2,7 @@
 import { nf } from '@/data/icons'
 
 import type { Slot } from '../saves'
+import CardChip from './CardChip.vue'
 
 interface Tab {
   id: Slot
@@ -13,6 +14,7 @@ interface Tab {
 const TABS: Tab[] = [
   { id: 'github', number: '1', icon: nf.github, name: 'GitHub' },
   { id: 'career', number: '2', icon: nf.briefcase, name: 'Career' },
+  { id: 'secrets', number: '3', icon: nf.sparkle, name: '???' },
 ]
 
 defineProps<{ active: Slot; count: number; used: string }>()
@@ -24,7 +26,7 @@ const emit = defineEmits<{ select: [slot: Slot] }>()
   <div class="slots" role="tablist">
     <button v-for="tab in TABS" :key="tab.id" type="button" role="tab" class="card-tab" :class="{ on: active === tab.id }"
       :aria-selected="active === tab.id" @click="emit('select', tab.id)">
-      <span class="chip" aria-hidden="true"><i v-for="n in 6" :key="n" /></span>
+      <CardChip />
       <span class="tab-text">
         <span class="pixel">MEMORY CARD {{ tab.number }}</span>
         <span class="tab-sub"><span class="nf">{{ tab.icon }}</span> {{ tab.name }}</span>
@@ -67,20 +69,6 @@ const emit = defineEmits<{ select: [slot: Slot] }>()
     inset 3px 3px 0 var(--green-hi),
     inset -3px -3px 0 var(--green-lo),
     0 0 18px color-mix(in srgb, var(--pick) 35%, transparent);
-}
-
-.chip {
-  display: grid;
-  grid-template-columns: repeat(3, 6px);
-  gap: 3px;
-  padding: 5px;
-  background: var(--gold);
-  box-shadow: 0 0 0 2px var(--ink);
-}
-
-.chip i {
-  height: 6px;
-  background: color-mix(in srgb, var(--gold) 78%, black);
 }
 
 .tab-text {

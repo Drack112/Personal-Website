@@ -42,5 +42,7 @@ export const sfx = {
   tape: () => s.tape.play(),
   channel: () => s.channel.play(),
   blip: () => s.blip.rate(0.78 + Math.random() * 0.44, s.blip.play()),
+  /** climbs a scale as the taps add up */
+  tap: (n: number) => s.select.rate(2 ** ([0, 3, 7, 10, 12][n % 5]! / 12), s.select.play()),
   boot: () => s.boot.play(),
 }

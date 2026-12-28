@@ -26,7 +26,7 @@ function flip(key: (typeof TOGGLES)[number]['key']) {
 function insertDisc(id: Theme) {
   if (!discs.value.includes(id)) return sfx.error()
   sfx.tape()
-  setTheme(id)
+  if (id !== theme.value) setTheme(id)
 }
 
 function replayBoot() {

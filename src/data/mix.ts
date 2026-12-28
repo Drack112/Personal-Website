@@ -17,6 +17,8 @@ export const maliceMizerMix = {
 export const dronesSoundtrack = {
   channel: 'AJ DiSpirito',
   channelUrl: 'https://www.youtube.com/@AJDiSpirito',
+  /** joins the others once its secret is found */
+  hidden: { id: '9tMowVO8ESw', title: 'The Knife Dance' },
   tracks: [
     { id: 'D7_2_j6-VfQ', title: 'BITE ME (feat. Zephyrianna)' },
     { id: '0INq_Wu9BJE', title: 'Disassembly Required' },

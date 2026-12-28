@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type Component } from 'vue'
 
 import { theme } from '@/composables/useTheme'
-import { themes } from '@/data/themes'
+import { themes, type Theme } from '@/data/themes'
 
 import type { Media } from '../saves'
+import ConsoleMedia from './media/ConsoleMedia.vue'
+import DronesMedia from './media/DronesMedia.vue'
+import GothicMedia from './media/GothicMedia.vue'
 
 const MEDIA: Media[] = ['cart', 'disc', 'tape', 'floppy']
+
+/** what a save looks like in each theme, with the height and size of the glyph on each piece */
+const LOOKS: Record<Theme, Record<Media, [number, number]> & { art: Component }> = {
+  original: { art: ConsoleMedia, cart: [58, 20], disc: [50, 22], tape: [40, 17], floppy: [67, 18] },
+  mizer: { art: GothicMedia, cart: [38, 20], disc: [50, 20], tape: [45, 20], floppy: [64, 19] },
+  drones: { art: DronesMedia, cart: [54, 20], disc: [50, 20], tape: [59, 20], floppy: [59, 19] },
+}
 
 const props = defineProps<{
   glyph: string
@@ -15,6 +25,7 @@ const props = defineProps<{
   selected?: boolean
   badge?: string
   media?: Media
+  locked?: boolean
 }>()
 
 const hash = computed(() => {
@@ -25,71 +36,18 @@ const hash = computed(() => {
 
 const kind = computed<Media>(() => props.media ?? MEDIA[hash.value % MEDIA.length]!)
 
-const shineId = computed(() => `shine-${hash.value.toString(36)}`)
+const look = computed(() => LOOKS[theme.value])
 </script>
 
 <template>
-  <div class="save" :class="{ selected }" :style="{ '--c': color }">
+  <div class="save" :class="{ selected, locked }" :style="{ '--c': color }">
     <template v-if="selected && themes[theme].badge">
       <i class="aura" />
       <img class="ornament" :src="themes[theme].badge" alt="" />
     </template>
     <div class="stage">
-      <div class="media" :class="kind">
-        <svg v-if="kind === 'cart'" viewBox="0 0 64 64" aria-hidden="true">
-          <path class="body" d="M9 4h46v48h-5v8H14v-8H9z" />
-          <path class="hi" d="M12 7h40" />
-          <path class="ridge" d="M15 11h34M15 14.5h34" />
-          <rect class="sticker" x="14" y="19" width="36" height="29" rx="2" />
-          <rect class="stripe" x="14" y="19" width="36" height="5" rx="1" />
-          <path class="pins" d="M19 55v4M24 55v4M29 55v4M34 55v4M39 55v4M44 55v4" />
-        </svg>
-
-        <svg v-else-if="kind === 'disc'" viewBox="0 0 64 64" aria-hidden="true">
-          <defs>
-            <linearGradient :id="shineId" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" style="stop-color: #cfe9f0" />
-              <stop offset="0.3" style="stop-color: var(--lime)" />
-              <stop offset="0.5" style="stop-color: var(--gold)" />
-              <stop offset="0.7" style="stop-color: var(--orange)" />
-              <stop offset="1" style="stop-color: var(--teal)" />
-            </linearGradient>
-          </defs>
-          <g class="spin">
-            <circle class="platter" cx="32" cy="32" r="29" :fill="`url(#${shineId})`" />
-            <path class="glint" d="M32 6a26 26 0 0 1 22 12" />
-            <path class="glint" d="M32 58a26 26 0 0 1-22-12" />
-          </g>
-          <circle class="sticker" cx="32" cy="32" r="16" />
-          <circle class="ring" cx="32" cy="32" r="16" />
-        </svg>
-
-        <svg v-else-if="kind === 'tape'" viewBox="0 0 64 64" aria-hidden="true">
-          <rect class="body" x="3" y="11" width="58" height="42" rx="4" />
-          <rect class="sticker" x="8" y="15" width="48" height="20" rx="2" />
-          <rect class="stripe" x="8" y="15" width="48" height="4" rx="1" />
-          <rect class="window" x="17" y="38" width="30" height="9" rx="4.5" />
-          <g class="reel">
-            <circle cx="24" cy="42.5" r="3.4" />
-            <path d="M24 39.6v5.8M21.1 42.5h5.8" />
-          </g>
-          <g class="reel">
-            <circle cx="40" cy="42.5" r="3.4" />
-            <path d="M40 39.6v5.8M37.1 42.5h5.8" />
-          </g>
-          <path class="foot" d="M15 53l3-4h28l3 4" />
-          <circle class="screw" cx="7" cy="49" r="1.3" />
-          <circle class="screw" cx="57" cy="49" r="1.3" />
-        </svg>
-
-        <svg v-else viewBox="0 0 64 64" aria-hidden="true">
-          <path class="body" d="M6 6h46l6 6v46H6z" />
-          <rect class="shutter" x="18" y="6" width="28" height="17" />
-          <rect class="slot" x="35" y="9" width="6" height="11" />
-          <rect class="sticker" x="11" y="28" width="42" height="27" rx="2" />
-          <rect class="stripe" x="11" y="28" width="42" height="4" rx="1" />
-          <rect class="notch" x="9" y="9" width="4" height="4" />
-        </svg>
+      <div class="media" :class="kind" :style="{ '--gy': `${look[kind][0]}%`, '--gs': `${look[kind][1]}px` }">
+        <component :is="look.art" :kind="kind" :uid="hash.toString(36)" />
 
         <span class="nf glyph">{{ glyph }}</span>
       </div>
@@ -118,6 +76,14 @@ const shineId = computed(() => `shine-${hash.value.toString(36)}`)
   background: color-mix(in srgb, var(--pick) 12%, transparent);
   border-color: var(--pick);
   box-shadow: 0 0 0 3px var(--ink), 0 0 24px color-mix(in srgb, var(--pick) 35%, transparent);
+}
+
+.locked .media {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.locked .label {
+  color: var(--muted);
 }
 
 .aura {
@@ -170,140 +136,32 @@ const shineId = computed(() => `shine-${hash.value.toString(36)}`)
   animation: bob 1.6s ease-in-out infinite;
 }
 
-.media svg {
+.media :deep(svg) {
   width: 100%;
   height: 100%;
   overflow: visible;
-}
-
-svg * {
   stroke: var(--ink);
   stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
-.sticker {
-  fill: var(--ink);
-}
-
-.stripe {
-  fill: var(--c);
-  stroke: none;
-  opacity: 0.85;
-}
-
-.cart {
-  --gy: 58%;
-}
-
-.cart .body {
-  fill: var(--green);
-}
-
-.cart .hi {
-  stroke: var(--green-hi);
-  stroke-width: 2;
-}
-
-.cart .ridge {
-  stroke: var(--green-lo);
-  stroke-width: 2;
-}
-
-.cart .pins {
-  stroke: var(--gold);
-  stroke-width: 2;
-}
-
-.disc {
-  --gs: 22px;
-}
-
-.spin {
+/* parts the art can ask to be turned */
+.media :deep(.spin) {
   transform-origin: 32px 32px;
 }
 
-.selected .spin {
-  animation: roll 1.2s linear infinite;
-}
-
-.glint {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.75);
-  stroke-width: 2;
-}
-
-.ring {
-  fill: none;
-  stroke: var(--c);
-  stroke-width: 2;
-  opacity: 0.8;
-}
-
-.tape {
-  --gy: 40%;
-  --gs: 17px;
-}
-
-.tape .body {
-  fill: var(--orange-lo);
-}
-
-.window {
-  fill: color-mix(in srgb, var(--orange-lo) 25%, var(--ink));
-}
-
-.reel {
+.media :deep(.reel) {
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.selected .reel {
+.selected .media :deep(.spin) {
+  animation: roll 1.2s linear infinite;
+}
+
+.selected .media :deep(.reel) {
   animation: roll 1s linear infinite;
-}
-
-.reel circle {
-  fill: var(--cream);
-  stroke-width: 1.5;
-}
-
-.reel path {
-  stroke: var(--orange-lo);
-  stroke-width: 1.5;
-}
-
-.foot {
-  fill: color-mix(in srgb, var(--orange-lo) 70%, var(--ink));
-  stroke-width: 2;
-}
-
-.screw {
-  fill: var(--gold);
-  stroke-width: 1;
-}
-
-.floppy {
-  --gy: 67%;
-  --gs: 18px;
-}
-
-.floppy .body {
-  fill: var(--teal);
-}
-
-.shutter {
-  fill: #c9d3d0;
-}
-
-.slot {
-  fill: #3a4744;
-  stroke-width: 1.5;
-}
-
-.notch {
-  fill: var(--ink);
-  stroke-width: 1.5;
 }
 
 .glyph {
