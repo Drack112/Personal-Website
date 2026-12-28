@@ -80,7 +80,7 @@ const emit = defineEmits<{ select: [slot: Slot] }>()
 
 .chip i {
   height: 6px;
-  background: #c9b53c;
+  background: color-mix(in srgb, var(--gold) 78%, black);
 }
 
 .tab-text {

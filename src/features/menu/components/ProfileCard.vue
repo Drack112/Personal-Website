@@ -7,7 +7,7 @@ const { user } = useGithub()
 </script>
 
 <template>
-  <div class="card">
+  <div class="card framed">
     <div class="who">
       <div class="avatar">
         <img v-if="user" :src="user.avatar_url" :alt="profile.name" />
@@ -29,11 +29,12 @@ const { user } = useGithub()
 
 <style scoped>
 .card {
+  position: relative;
   padding: 1.7rem 1.8rem;
   background: color-mix(in srgb, var(--ink) 85%, transparent);
   box-shadow:
     0 0 0 3px var(--ink),
-    inset 0 0 0 3px var(--green-hi),
+    var(--frame),
     8px 8px 0 3px rgba(0, 0, 0, 0.35);
 }
 

@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   min-height: 0;
   padding: 0.8rem 1rem 1rem;
-  background: #0f2220;
+  background: var(--term-panel);
   color: var(--lime);
   font-size: 0.85rem;
   box-shadow:

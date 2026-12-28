@@ -48,8 +48,8 @@ const items = computed(() => [
     icon: nf.tv,
     color: 'var(--cream)',
     to: '/video',
-    desc: 'Kamen Rider Black on a big CRT, plus the cookie spy cam.',
-    meta: 'Kamen Rider Black · Luckyuro cam',
+    desc: 'Goodies that I like to watch.',
+    meta: 'Little goodies',
   },
 ])
 
@@ -84,7 +84,8 @@ function click(i: number) {
     <aside class="side">
       <ProfileCard />
       <Transition name="desc" mode="out-in">
-        <p :key="active.id" class="desc" :style="{ '--c': active.color }"><span class="nf">{{ active.icon }}</span> {{ active.desc }}</p>
+        <p :key="active.id" class="desc" :style="{ '--c': active.color }"><span class="nf">{{ active.icon }}</span>
+          {{ active.desc }}</p>
       </Transition>
     </aside>
   </div>
@@ -106,6 +107,15 @@ function click(i: number) {
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
+  position: relative;
+}
+
+.list::before {
+  content: '';
+  position: absolute;
+  inset: -4rem -3rem -4rem -6rem;
+  z-index: -1;
+  background: var(--menu-shade);
 }
 
 .item {
@@ -117,7 +127,7 @@ function click(i: number) {
   text-align: left;
   background: transparent;
   color: var(--cream);
-  opacity: 0.55;
+  opacity: var(--menu-idle);
   transform-origin: left center;
   transition:
     opacity 0.2s,
@@ -138,16 +148,22 @@ function click(i: number) {
   height: 58px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--orb-radius);
+  rotate: var(--orb-turn);
+  scale: var(--orb-scale);
   font-size: 1.6rem;
   color: var(--c);
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), color-mix(in srgb, var(--green) 90%, transparent) 45%, var(--ink));
-  box-shadow: 0 0 0 3px var(--ink);
+  background: var(--orb-face);
+  box-shadow: var(--orb-ring);
+}
+
+.orb .nf {
+  rotate: calc(var(--orb-turn) * -1);
 }
 
 .on .orb {
   box-shadow:
-    0 0 0 3px var(--ink),
+    var(--orb-ring),
     0 0 26px var(--c);
   animation: pulse 1.6s ease-in-out infinite;
 }

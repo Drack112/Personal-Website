@@ -4,8 +4,10 @@ import { useRouter } from 'vue-router'
 import BevelButton from '@/components/ui/BevelButton.vue'
 import { settings } from '@/composables/useSettings'
 import { sfx } from '@/composables/useSound'
+import { discs, setTheme, theme } from '@/composables/useTheme'
 import { forgetBooted } from '@/lib/boot'
 import { nf } from '@/data/icons'
+import { themes, type Theme } from '@/data/themes'
 
 const TOGGLES = [
   { key: 'sound', label: 'Sound effects', icon: nf.vol },
@@ -19,6 +21,12 @@ const router = useRouter()
 function flip(key: (typeof TOGGLES)[number]['key']) {
   settings[key].value = !settings[key].value
   sfx.select()
+}
+
+function insertDisc(id: Theme) {
+  if (!discs.value.includes(id)) return sfx.error()
+  sfx.tape()
+  setTheme(id)
 }
 
 function replayBoot() {
@@ -44,6 +52,14 @@ function replayBoot() {
         @change="sfx.move()" />
     </li>
   </ul>
+  <h3 class="pixel discs-title">THEMES</h3>
+  <div class="discs">
+    <button v-for="(t, id) in themes" :key="id" type="button" class="disc"
+      :class="{ on: theme === id, locked: !discs.includes(id) }" :aria-pressed="theme === id" @click="insertDisc(id)">
+      <span class="cd" :style="{ '--a': t.disc[0], '--b': t.disc[1] }" aria-hidden="true" />
+      <span class="dname">{{ discs.includes(id) ? t.name : '???' }}</span>
+    </button>
+  </div>
   <BevelButton :icon="nf.refresh" variant="orange" @click="replayBoot">REPLAY BOOT</BevelButton>
 </template>
 
@@ -86,8 +102,68 @@ function replayBoot() {
   background: var(--lime);
   box-shadow:
     0 0 0 3px var(--ink),
-    inset 3px 3px 0 #cbedb3,
+    inset 3px 3px 0 color-mix(in srgb, var(--lime) 60%, white),
     inset -3px -3px 0 var(--green-hi);
+}
+
+.discs-title {
+  margin: 0 0 0.8rem;
+  font-size: 0.7rem;
+  color: var(--gold);
+}
+
+.discs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-bottom: 1.6rem;
+}
+
+.disc {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  width: 160px;
+  padding: 0.9rem 0.6rem;
+  border: 0;
+  background: var(--green-lo);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.disc.on {
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset 0 0 0 3px var(--gold);
+}
+
+.cd {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.3rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--green-lo) 14%, var(--cream) 15% 26%, transparent 27%),
+    conic-gradient(var(--a), var(--b), var(--a), var(--b), var(--a));
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.on .cd {
+  animation: spin 3s linear infinite;
+}
+
+.locked .cd {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.dname {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 input[type='range'] {

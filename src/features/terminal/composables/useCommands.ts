@@ -44,8 +44,8 @@ export function useCommands(close: () => void) {
     whoami: {
       help: 'who is behind this console',
       run: () => {
-        say(`${profile.handle} — ${profile.name}`, 'text', '#F3EBD3')
-        say(`${profile.headline} · ${profile.focus.join(' · ')}`, 'text', '#A9DC88')
+        say(`${profile.handle} — ${profile.name}`, 'text', 'var(--cream)')
+        say(`${profile.headline} · ${profile.focus.join(' · ')}`, 'text', 'var(--lime)')
         say(profile.specialties, 'note')
       },
     },

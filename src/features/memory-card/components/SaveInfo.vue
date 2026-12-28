@@ -11,7 +11,7 @@ const emit = defineEmits<{ load: [] }>()
 </script>
 
 <template>
-  <aside class="info">
+  <aside class="info framed">
     <p class="info-title pixel">{{ save.label }}</p>
     <dl>
       <div>
@@ -48,7 +48,7 @@ const emit = defineEmits<{ load: [] }>()
   background: color-mix(in srgb, var(--ink) 90%, transparent);
   box-shadow:
     0 0 0 3px var(--ink),
-    inset 0 0 0 3px var(--green-hi),
+    var(--frame),
     8px 8px 0 3px rgba(0, 0, 0, 0.35);
 }
 

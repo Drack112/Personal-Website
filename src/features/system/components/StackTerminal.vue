@@ -61,7 +61,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
 <style scoped>
 .term {
   padding: 1.2rem 1.4rem;
-  background: #0f2220;
+  background: var(--term-panel);
   color: var(--lime);
   font-size: 0.86rem;
   line-height: 1.55;

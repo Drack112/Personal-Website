@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
   height: min(62vh, 620px);
   display: flex;
   flex-direction: column;
-  background: rgba(10, 22, 20, 0.97);
+  background: color-mix(in srgb, var(--term) 97%, transparent);
   border-bottom: 3px solid var(--ink);
   box-shadow:
     0 3px 0 var(--lime),
