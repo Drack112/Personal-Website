@@ -2,13 +2,17 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
+import PadIcon from '@/components/ui/PadIcon.vue'
+import { theme } from '@/composables/useTheme'
+import { themes, type PadButton } from '@/data/themes'
+
 export interface Hint {
-  button: '✕' | '○' | '△' | '□'
+  button: PadButton
   key: string
   label: string
 }
 
-const color: Record<Hint['button'], string> = { '✕': '#A9DC88', '○': '#CB6E1B', '△': '#FEF274', '□': '#F3EBD3' }
+const color: Record<PadButton, string> = { '✕': 'var(--lime)', '○': 'var(--orange)', '△': 'var(--gold)', '□': 'var(--cream)' }
 
 const route = useRoute()
 const hints = computed(() => (route.meta.hints as Hint[] | undefined) ?? [])
@@ -17,7 +21,7 @@ const hints = computed(() => (route.meta.hints as Hint[] | undefined) ?? [])
 <template>
   <footer v-if="hints.length" class="hints">
     <span v-for="h in hints" :key="h.label" class="hint">
-      <b class="btn" :style="{ color: color[h.button] }">{{ h.button }}</b>
+      <b class="btn" :class="{ art: themes[theme].pad }" :style="{ color: color[h.button] }"><PadIcon :button="h.button" /></b>
       <kbd>{{ h.key }}</kbd>
       <span>{{ h.label }}</span>
     </span>
@@ -58,6 +62,15 @@ const hints = computed(() => (route.meta.hints as Hint[] | undefined) ?? [])
   font-size: 0.7rem;
   line-height: 1;
   padding-bottom: 2px;
+}
+
+.btn.art {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
 }
 
 kbd {

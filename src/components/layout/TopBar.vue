@@ -37,7 +37,6 @@ onBeforeUnmount(lastfm.stop)
 <template>
   <header class="top">
     <RouterLink to="/menu" class="logo pixel" @click="sfx.back()">
-      <span class="shapes" aria-hidden="true"><b>△</b><b>○</b><b>✕</b><b>□</b></span>
       <span class="name">DRACK<span class="dim">·PORTFOLIO</span></span>
     </RouterLink>
     <span class="crumb pixel">{{ route.meta.title }}</span>
@@ -99,29 +98,6 @@ onBeforeUnmount(lastfm.stop)
   color: var(--cream);
   text-decoration: none;
   font-size: 0.72rem;
-}
-
-.shapes {
-  display: flex;
-  gap: 2px;
-  font-family: var(--font-ui);
-  font-size: 0.85rem;
-}
-
-.shapes b:nth-child(1) {
-  color: var(--lime);
-}
-
-.shapes b:nth-child(2) {
-  color: var(--orange);
-}
-
-.shapes b:nth-child(3) {
-  color: var(--gold);
-}
-
-.shapes b:nth-child(4) {
-  color: var(--cream);
 }
 
 .dim {
