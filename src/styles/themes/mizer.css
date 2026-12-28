@@ -1,19 +1,37 @@
 :root[data-theme="mizer"] {
-  --ink: #120916;
-  --night: #160b1d;
-  --dusk: #221029;
-  --deep: #2d1439;
-  --green: #4a2160;
-  --green-hi: #7b3d98;
-  --green-lo: #2d1439;
-  --orange: #b8862b;
-  --orange-lo: #86601a;
-  --gold: #d8b04a;
-  --lime: #c9a4e2;
-  --cream: #efe4d6;
-  --beige: #cdbfa0;
-  --beige-hi: #e9dfc6;
-  --beige-lo: #9a8c6c;
-  --muted: #a594b8;
-  --teal: #6c4d8e;
+  --ink: #0b0509;
+  --night: #0e060b;
+  --dusk: #1c0914;
+  --deep: #330b1b;
+  --green: #4d0f22;
+  --green-hi: #8c1c37;
+  --green-lo: #250a15;
+  --orange: #cf4358;
+  --orange-lo: #7d1129;
+  --gold: #d3b46c;
+  --lime: #eda9b2;
+  --cream: #f3e6e0;
+  --beige: #c8b5a6;
+  --beige-hi: #e8dacb;
+  --beige-lo: #8f7b70;
+  --muted: #b0949c;
+  --teal: #6b3a5c;
+
+  --term: #26070f;
+  --term-panel: #22080f;
+
+  --frame: inset 0 0 0 1px var(--ink);
+  --frame-corners: url("../../assets/vampire/frame.png");
+  --frame-outset: 8px;
+  --frame-gap: 1.7rem;
+  --win-blur: none;
+
+  --menu-shade: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 90%, transparent) 60%, transparent);
+  --menu-idle: 0.82;
+
+  --orb-radius: 6px;
+  --orb-turn: 45deg;
+  --orb-scale: 0.8;
+  --orb-ring: 0 0 0 2px var(--gold), 0 0 0 4px var(--ink), 0 0 0 5px var(--orange-lo);
+  --orb-face: linear-gradient(135deg, #b01c38, #4a0a1b 50%, #2a0610 50%, #7d1129);
 }

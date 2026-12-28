@@ -16,4 +16,22 @@
   --beige-lo: #a89f80;
   --muted: #9db8b0;
   --teal: #5c8895;
+
+  --term: #0a1614;
+  --term-panel: #0f2220;
+
+  --frame: inset 0 0 0 3px var(--green-hi);
+  --frame-corners: none;
+  --frame-outset: 0px;
+  --frame-gap: 0.75rem;
+  --win-blur: blur(2px);
+
+  --menu-shade: none;
+  --menu-idle: 0.55;
+
+  --orb-radius: 50%;
+  --orb-turn: 0deg;
+  --orb-scale: 1;
+  --orb-ring: 0 0 0 3px var(--ink);
+  --orb-face: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), color-mix(in srgb, var(--green) 90%, transparent) 45%, var(--ink));
 }
