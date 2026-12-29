@@ -30,6 +30,8 @@ function close() {
 <style scoped>
 .win {
   position: relative;
+  display: flex;
+  flex-direction: column;
   background: color-mix(in srgb, var(--ink) 92%, transparent);
   box-shadow:
     0 0 0 3px var(--ink),
@@ -100,7 +102,12 @@ function close() {
 }
 
 .body {
-  padding: 1rem;
+  flex: 1;
+  min-height: 0;
+  /* the frame is painted on the inner edge, scrolling content must not reach it */
+  margin: 0 8px 8px;
+  padding: calc(1rem - 8px);
+  overflow: auto;
 }
 
 @keyframes power-on {

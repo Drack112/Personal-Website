@@ -1,202 +1,289 @@
 <script setup lang="ts">
-import BevelButton from '@/components/ui/BevelButton.vue'
+import { computed, ref, watch } from 'vue'
+
+import CrtScanlines from '@/components/crt/CrtScanlines.vue'
 import RetroWindow from '@/components/ui/RetroWindow.vue'
+import ShellPrompt from '@/components/ui/ShellPrompt.vue'
+import { useKeys } from '@/composables/useKeys'
+import { sfx } from '@/composables/useSound'
+import { creditFiles } from '@/data/credits'
 import { nf } from '@/data/icons'
 import { profile } from '@/data/profile'
-import { playlistUrl, tokusato, videoCategories } from '@/data/tokusato'
-
-const tumblr = [
-  ['super-gif-taihen', 'https://super-gif-taihen.tumblr.com/'],
-  ['yellowrabbitto', 'https://yellowrabbitto.tumblr.com/'],
-  ['totally-addicted-to-twice', 'https://totally-addicted-to-twice.tumblr.com/'],
-]
 
 const emit = defineEmits<{ close: [] }>()
+
+const index = ref(0)
+const file = computed(() => creditFiles[index.value]!)
+const page = ref<HTMLElement>()
+
+function open(i: number) {
+  const next = (i + creditFiles.length) % creditFiles.length
+  if (next === index.value) return
+  index.value = next
+  sfx.move()
+}
+
+watch(index, () => page.value?.scrollTo({ top: 0 }))
+
+useKeys((e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') open(index.value + 1)
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') open(index.value - 1)
+  else return
+  return true
+})
 </script>
 
 <template>
-  <RetroWindow class="credits" title="CREDITS & RIGHTS" :icon="nf.bell" accent="var(--gold)" closable @close="emit('close')">
-    <p class="lead">This is a non-commercial fan portfolio. Every trademark, character and video below belongs to its owners.</p>
+  <RetroWindow
+    class="credits"
+    :title="`${profile.handle.toLowerCase()}@portfolio: ~/credits`"
+    :icon="nf.shell"
+    accent="var(--gold)"
+    closable
+    role="dialog"
+    aria-label="Credits and rights"
+    @close="emit('close')"
+  >
+    <div class="shell">
+      <nav class="files" aria-label="Credit files">
+        <p class="ls" aria-hidden="true"><b>$</b> ls</p>
+        <button v-for="(f, i) in creditFiles" :key="f.name" type="button" :aria-current="i === index || undefined" @click="open(i)">
+          <span class="nf" aria-hidden="true">{{ f.icon }}</span>{{ f.name }}
+        </button>
+      </nav>
 
-    <section>
-      <h3 class="pixel">
-        <span class="nf">{{ nf.cookie }}</span> CHARACTERS &amp; IMAGES
-      </h3>
-      <p>Luckyuro &amp; <i>Zyuden Sentai Kyoryuger</i> © TOEI COMPANY, LTD.</p>
-      <p class="dim">
-        Clips and images (boot screen, TV, “open the cookie”) come from fan posts on Tumblr by
-        <template v-for="([name, url], i) in tumblr" :key="name">
-          <a :href="url" target="_blank" rel="noopener">{{ name }}</a>{{ i < tumblr.length - 1 ? ', ' : '' }}
-        </template>
-        and are used as a fan tribute.
-      </p>
-    </section>
+      <div ref="page" class="page" aria-live="polite">
+        <div class="prompt" aria-hidden="true">
+          <ShellPrompt :user="profile.handle" path="~/credits" />
+          <span>cat {{ file.name }}</span>
+        </div>
+        <dl :key="file.name">
+          <div v-for="(r, i) in file.rows" :key="r.key" class="row" :style="{ animationDelay: `${i * 45}ms` }">
+            <dt>{{ r.key }}</dt>
+            <dd>
+              <template v-for="(v, j) in r.value" :key="j">
+                <template v-if="typeof v === 'string'">{{ v }}</template>
+                <a v-else :href="v[1]" target="_blank" rel="noopener">{{ v[0] }}</a>
+              </template>
+            </dd>
+          </div>
+        </dl>
+        <p class="cursor" aria-hidden="true"><b>$</b> <i class="blink">█</i></p>
+      </div>
 
-    <section>
-      <h3 class="pixel">
-        <span class="nf">{{ nf.tv }}</span> TOKUSATO TV
-      </h3>
-      <p>{{ tokusato.rights }}.</p>
-      <p class="dim">
-        Every category is played with the official YouTube embed from the
-        <a :href="tokusato.channelUrl" target="_blank" rel="noopener">{{ tokusato.channel }}</a> channel. Nothing is re-hosted on this site;
-        views count for the channel. Playlists:
-        <template v-for="(c, i) in videoCategories" :key="c.id">
-          <a :href="playlistUrl(c)" target="_blank" rel="noopener">{{ c.title.toLowerCase() }}</a>{{
-            i < videoCategories.length - 1 ? ', ' : '.'
-          }}
-        </template>
-      </p>
-    </section>
-
-    <section>
-      <h3 class="pixel">
-        <span class="nf">{{ nf.music }}</span> HELLSING
-      </h3>
-      <p><i>A Left Foot Trapped in a Sensual Seduction</i> by Yasushi Ishii, from <i>Hellsing</i> © Kouta Hirano, Shonen Gahosha.</p>
-      <p class="dim">The piano plays a fan-made MIDI of the intro.</p>
-    </section>
-
-    <section>
-      <h3 class="pixel">
-        <span class="nf">{{ nf.robot }}</span> MURDER DRONES
-      </h3>
-      <p><i>Murder Drones</i> © Glitch Productions, created by Liam Vickers. Music by AJ DiSpirito.</p>
-      <p class="dim">
-        V comes from the
-        <a href="https://www.deviantart.com/indie1987/art/SD-V-(Murder-Drones)-Sprite-Sheet-1293440177" target="_blank" rel="noopener"
-          >sprite sheet by Indie1987</a
-        >; the visors from the
-        <a href="https://www.deviantart.com/darck12exe/art/Murder-Drone-(1.5)-Base-Sprite-Sheet-1045045098" target="_blank" rel="noopener"
-          >base sheet by darck12exe</a
-        >, used as a fan tribute. The remaining scenery, icons and frames were made for this site. Songs play with the official YouTube
-        embed.
-      </p>
-    </section>
-
-    <section>
-      <h3 class="pixel">
-        <span class="nf">{{ nf.sparkle }}</span> GOTHIC PIXEL ART
-      </h3>
-      <p class="dim">
-        The Alucard theme is built with
-        <a href="https://xenophero.itch.io/gothic-rpg-furniture" target="_blank" rel="noopener">Gothic RPG Furniture</a> by @Xenophero on
-        Itch.io and the
-        <a href="https://karnationkarnage.itch.io/ultimate-gothic-item-pack" target="_blank" rel="noopener">Gothic Pixel Art Item Pack</a>
-        by Karnation Karnage, with recolours and animations made for this site.
-      </p>
-      <p class="dim">
-        Alucard and <i>Hellsing</i> © Kouta Hirano / Shonen Gahosha. Walking frames from the
-        <a href="https://www.deviantart.com/spawn248/art/Alucard-(hellsing)-sprite-sheet-1351888063" target="_blank" rel="noopener"
-          >sprite sheet posted by Spawn248</a
-        >, used as a fan tribute.
-      </p>
-    </section>
-
-    <section>
-      <h3 class="pixel">
-        <span class="nf">{{ nf.shell }}</span> TERMINAL
-      </h3>
-      <ul class="dim refs">
-        <li>
-          <b>gopher</b> — the Go gopher was designed by Renée French and is licensed under
-          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
-          (<a href="https://go.dev/blog/gopher" target="_blank" rel="noopener">go.dev/blog/gopher</a>). The ASCII is converted from the
-          official artwork in
-          <a href="https://github.com/golang/website/tree/master/_content/doc/gopher" target="_blank" rel="noopener">golang/website</a>.
-        </li>
-      </ul>
-    </section>
-
-    <section>
-      <h3 class="pixel">
-        <span class="nf">{{ nf.globe }}</span> DATA
-      </h3>
-      <p class="dim">
-        Profile and repositories from the <a href="https://docs.github.com/rest" target="_blank" rel="noopener">GitHub API</a>; listening
-        history from <a href="https://listenbrainz.org" target="_blank" rel="noopener">ListenBrainz</a>, covers from the
-        <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>.
-      </p>
-    </section>
-
-    <section>
-      <h3 class="pixel">
-        <span class="nf">{{ nf.code }}</span> FONTS
-      </h3>
-      <p class="dim">
-        <a href="https://www.nerdfonts.com/" target="_blank" rel="noopener">Hack Nerd Font</a> (MIT / Bitstream Vera license) ·
-        <a href="https://fonts.google.com/specimen/Press+Start+2P" target="_blank" rel="noopener">Press Start 2P</a> (SIL OFL) ·
-        <a href="https://comicneue.com/" target="_blank" rel="noopener">Comic Neue</a> (SIL OFL).
-      </p>
-    </section>
-
-    <p class="takedown">
-      Own something shown here and want it removed? Reach me on
-      <a :href="profile.links.github" target="_blank" rel="noopener">GitHub</a> or
-      <a :href="profile.links.linkedin" target="_blank" rel="noopener">LinkedIn</a> and it goes away.
-    </p>
-    <BevelButton :icon="nf.back" @click="emit('close')">CLOSE</BevelButton>
+      <footer class="status">
+        <span class="mode">READ ONLY</span>
+        <span>{{ file.name }}</span>
+        <span class="count">{{ index + 1 }}/{{ creditFiles.length }}</span>
+        <span class="keys">↑↓ file · Esc close</span>
+      </footer>
+      <CrtScanlines :strength="0.14" />
+    </div>
   </RetroWindow>
 </template>
 
 <style scoped>
 .credits {
-  width: min(680px, 100%);
-  max-height: calc(100vh - 2rem);
-  overflow: auto;
+  width: min(860px, 100%);
+  height: min(470px, 100%);
 }
 
-.lead {
-  margin: 0 0 1rem;
+.credits :deep(.title) {
+  text-transform: none;
+}
+
+.credits :deep(.body) {
+  padding: 0;
+  overflow: hidden;
+}
+
+.shell {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / 13.5rem minmax(0, 1fr);
+  background: var(--term);
+  font-size: 0.85rem;
+}
+
+.files {
+  overflow-y: auto;
+  padding: 0.8rem 0.6rem;
+  border-right: 2px solid var(--green-lo);
+}
+
+.ls,
+.cursor {
+  margin: 0 0 0.5rem;
+  padding: 0 0.5rem;
   color: var(--cream);
 }
 
-section {
-  margin-bottom: 1rem;
-  padding-left: 0.8rem;
-  border-left: 3px solid var(--green-hi);
-}
-
-h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.4rem;
-  font-size: 0.62rem;
-  color: var(--gold);
-}
-
-h3 .nf {
-  font-size: 0.95rem;
+.ls b,
+.cursor b {
   color: var(--orange);
 }
 
-section p {
-  margin: 0 0 0.3rem;
-  font-size: 0.85rem;
-}
-
-.dim {
+.files button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.32rem 0.5rem;
+  border: 0;
+  background: none;
   color: var(--muted);
+  font: inherit;
+  text-align: left;
 }
 
-.refs {
-  margin: 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.4rem;
-  font-size: 0.85rem;
+.files .nf {
+  width: 1.2em;
+  color: var(--orange);
 }
 
-.refs b {
+.files button:hover {
   color: var(--cream);
 }
 
-.takedown {
-  margin: 1.2rem 0 1rem;
-  padding: 0.6rem 0.8rem;
-  font-size: 0.82rem;
-  background: color-mix(in srgb, var(--orange) 12%, transparent);
-  border-left: 4px solid var(--orange);
+.files button[aria-current] {
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.files button[aria-current] .nf {
+  color: inherit;
+}
+
+.files button:focus-visible {
+  outline-offset: -2px;
+}
+
+.page {
+  overflow-y: auto;
+  padding: 0.8rem 1.2rem 1rem;
+}
+
+.prompt {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.1rem;
+  font-weight: 700;
+  color: var(--cream);
+  white-space: nowrap;
+}
+
+dl {
+  margin: 0 0 1.1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.8rem;
+  animation: print 0.01s both;
+}
+
+dt {
+  color: var(--lime);
+}
+
+dt::after {
+  content: ':';
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+
+.cursor {
+  margin: 0;
+  padding: 0;
+}
+
+.cursor i {
+  font-style: normal;
+  color: var(--lime);
+}
+
+.status {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-right: 0.8rem;
+  font-size: 0.75rem;
+  line-height: 1.9;
+  color: var(--cream);
+  background: var(--green-lo);
+}
+
+.mode {
+  padding: 0 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--gold);
+}
+
+.count {
+  margin-left: auto;
+}
+
+@keyframes print {
+  from {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 720px) {
+  .credits {
+    height: min(560px, 100%);
+  }
+
+  .shell {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    font-size: 0.8rem;
+  }
+
+  .files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.2rem;
+    padding: 0.5rem;
+    border-right: 0;
+    border-bottom: 2px solid var(--green-lo);
+  }
+
+  .ls,
+  .files .nf,
+  .keys {
+    display: none;
+  }
+
+  .files button {
+    width: auto;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .page {
+    padding: 0.8rem;
+  }
+
+  .prompt {
+    flex-wrap: wrap;
+    row-gap: 0.3rem;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
 }
 </style>

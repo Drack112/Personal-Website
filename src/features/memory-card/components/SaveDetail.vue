@@ -89,6 +89,7 @@ const emit = defineEmits<{ close: [] }>()
   inset: 0;
   z-index: 45;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: calc(var(--bar-h) + 1rem) 1rem calc(var(--hint-h) + 1rem);
   background: rgb(var(--veil) / 0.7);
@@ -107,7 +108,6 @@ const emit = defineEmits<{ close: [] }>()
 .detail {
   width: min(720px, 100%);
   max-height: 100%;
-  overflow: auto;
 }
 
 .lead {

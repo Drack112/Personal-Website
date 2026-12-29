@@ -91,6 +91,7 @@ useKeys((e) => {
   inset: 0;
   z-index: 90;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: 1rem;
   background: rgb(var(--veil) / 0.8);

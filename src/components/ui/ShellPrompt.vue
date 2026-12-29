@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { nf } from '@/data/icons'
 
-defineProps<{ user: string }>()
+withDefaults(defineProps<{ user: string; path?: string }>(), { path: '~' })
 </script>
 
 <template>
   <span class="seg a"
     ><span class="nf">{{ nf.tux }}</span> {{ user }}</span
-  ><span class="seg b">~</span>
+  ><span class="seg b">{{ path }}</span>
 </template>
 
 <style scoped>
@@ -38,6 +38,7 @@ defineProps<{ user: string }>()
 }
 
 .seg.b {
+  padding-left: 1.2rem;
   background: var(--teal);
   color: var(--cream);
   margin-right: 1rem;
