@@ -48,7 +48,7 @@ export const secrets: Secret[] = [
     'KNOCK KNOCK',
     nf.bell,
     'Outpost 3 door log: three knocks, two back, two more. Reply from inside: "nobody is home".',
-    'Arcade: run with V, jump and duck.',
+    'Arcade: an endless run, and doors to knock on.',
   ),
   save(
     'drones',

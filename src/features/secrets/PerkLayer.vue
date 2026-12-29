@@ -14,7 +14,7 @@ import { knifeShelf } from '@/features/video/composables/useVideoCatalog'
 
 import ClickFx from './ClickFx.vue'
 
-const RunnerGame = defineAsyncComponent(() => import('./RunnerGame.vue'))
+const KnockGame = defineAsyncComponent(() => import('./knock/KnockGame.vue'))
 const PianoGame = defineAsyncComponent(() => import('./PianoGame.vue'))
 
 const active = computed(() => secrets.filter((s) => running[s.area] === s.theme))
@@ -55,7 +55,7 @@ onBeforeUnmount(() => Object.assign(running, { menu: null, system: null, music: 
     <div v-if="game" class="overlay" role="dialog" :aria-label="game.label" @click.self="running.menu = null">
       <RetroWindow class="win" :title="game.label" :icon="game.glyph" closable @close="running.menu = null">
         <PianoGame v-if="game.theme === 'mizer'" />
-        <RunnerGame v-else />
+        <KnockGame v-else />
       </RetroWindow>
     </div>
   </Transition>
