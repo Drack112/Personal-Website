@@ -6,6 +6,7 @@ import sky from '@/assets/drones/sky.png'
 import snowFar from '@/assets/drones/snow-far.png'
 import snowNear from '@/assets/drones/snow-near.png'
 import spire from '@/assets/drones/spire.png'
+import telly from '@/assets/drones/telly.png'
 import vFly from '@/assets/drones/v-fly.png'
 import vIdle from '@/assets/drones/v-idle.png'
 import vLand from '@/assets/drones/v-land.png'
@@ -38,7 +39,7 @@ export const copperNine: Scene = {
       src: spire,
       width: 800,
       parts: [
-        { src: beacon, x: 317, y: 56, w: 7, h: 7, frames: 8, seconds: 2 },
+        { src: beacon, x: 203, y: 25, w: 7, h: 7, frames: 8, seconds: 2 },
       ],
     },
     {
@@ -48,6 +49,7 @@ export const copperNine: Scene = {
         { ...lamp, x: 137, y: 135, seconds: 4 },
         { ...lamp, x: 427, y: 137, seconds: 5.2 },
         { ...lamp, x: 843, y: 132, seconds: 4.6 },
+        { src: telly, x: 479, y: 199, w: 20, h: 16, frames: 8, seconds: 1.1 },
       ],
     },
   ],

@@ -246,6 +246,10 @@ function click(i: number) {
     order: -1;
   }
 
+  .list::before {
+    right: -1rem;
+  }
+
   .item.on {
     transform: none;
   }
