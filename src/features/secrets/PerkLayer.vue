@@ -2,16 +2,17 @@
 import { computed, defineAsyncComponent, onBeforeUnmount, watch } from 'vue'
 
 import RetroWindow from '@/components/ui/RetroWindow.vue'
+import { useKeys } from '@/composables/useKeys'
+import { running } from '@/composables/usePerks'
 import { usePreview } from '@/composables/usePreview'
 import { sfx } from '@/composables/useSound'
-import { overlayOpen } from '@/composables/useUi'
+import { useOverlay } from '@/composables/useUi'
 import { dronesSoundtrack } from '@/data/mix'
 import { secrets } from '@/data/secrets'
 import { theater } from '@/features/video/composables/useTheater'
 import { knifeShelf } from '@/features/video/composables/useVideoCatalog'
 
 import ClickFx from './ClickFx.vue'
-import { running } from './perks'
 
 const RunnerGame = defineAsyncComponent(() => import('./RunnerGame.vue'))
 const PianoGame = defineAsyncComponent(() => import('./PianoGame.vue'))
@@ -19,22 +20,13 @@ const PianoGame = defineAsyncComponent(() => import('./PianoGame.vue'))
 const active = computed(() => secrets.filter((s) => running[s.area] === s.theme))
 const game = computed(() => active.value.find((s) => s.area === 'menu'))
 
-function onKey(e: KeyboardEvent) {
+const layer = useOverlay(() => Boolean(game.value))
+useKeys((e) => {
   if (e.key !== 'Escape') return
-  e.preventDefault()
-  e.stopImmediatePropagation()
   sfx.close()
   running.menu = null
-}
-
-watch(game, (now, before) => {
-  if (Boolean(now) === Boolean(before)) return
-  overlayOpen.value = Boolean(now)
-  // the save that opened it would answer to Enter again
-  ;(document.activeElement as HTMLElement | null)?.blur()
-  if (now) window.addEventListener('keydown', onKey, { capture: true })
-  else window.removeEventListener('keydown', onKey, { capture: true })
-})
+  return true
+}, layer)
 
 const preview = usePreview()
 const KNIFE = dronesSoundtrack.hidden.id
@@ -55,11 +47,7 @@ watch(theater.item, () => {
   if (!onAir()) running.music = null
 })
 
-onBeforeUnmount(() => {
-  Object.assign(running, { menu: null, system: null, music: null })
-  window.removeEventListener('keydown', onKey, { capture: true })
-  if (game.value) overlayOpen.value = false
-})
+onBeforeUnmount(() => Object.assign(running, { menu: null, system: null, music: null }))
 </script>
 
 <template>
@@ -75,8 +63,14 @@ onBeforeUnmount(() => {
   <ClickFx v-if="running.system" :key="running.system" :kind="running.system === 'mizer' ? 'bats' : 'claws'" />
 
   <div class="chips">
-    <button v-for="s in active.filter((a) => a !== game)" :key="s.id" type="button" :title="`Stop ${s.label}`" :aria-label="`Stop ${s.label}`"
-      @click="sfx.close(), (running[s.area] = null)">
+    <button
+      v-for="s in active.filter((a) => a !== game)"
+      :key="s.id"
+      type="button"
+      :title="`Stop ${s.label}`"
+      :aria-label="`Stop ${s.label}`"
+      @click="(sfx.close(), (running[s.area] = null))"
+    >
       <span class="nf">{{ s.glyph }}</span>
       <span class="name">{{ s.label }}</span> ✕
     </button>

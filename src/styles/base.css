@@ -19,7 +19,7 @@ body {
 
 a,
 button,
-[role="button"],
+[role='button'],
 label,
 select,
 summary {

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { useStorage } from '@vueuse/core'
+import { useEventListener, useStorage } from '@vueuse/core'
 
+import { useKeys } from '@/composables/useKeys'
 import { settings } from '@/composables/useSettings'
 import { sfx } from '@/composables/useSound'
 
@@ -58,18 +59,19 @@ function frame(now: number) {
   game.draw(g, settings.motion.value)
 }
 
-function onKey(e: KeyboardEvent, down: boolean) {
-  if (e.key === 'Enter' && down) {
-    e.preventDefault()
-    return begin()
-  }
-  const key = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]
-  if (!key) return
-  e.preventDefault()
-  input[key] = down
-}
-const onDown = (e: KeyboardEvent) => onKey(e, true)
-const onUp = (e: KeyboardEvent) => onKey(e, false)
+const inputOf = (e: KeyboardEvent) => KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]
+
+useKeys((e) => {
+  const key = inputOf(e)
+  if (e.key === 'Enter') begin()
+  else if (key) input[key] = true
+  else return
+  return true
+})
+useEventListener(window, 'keyup', (e) => {
+  const key = inputOf(e)
+  if (key) input[key] = false
+})
 
 function press(e: PointerEvent) {
   if (hud.state !== 'play') return begin()
@@ -80,20 +82,9 @@ function press(e: PointerEvent) {
 }
 const release = () => Object.assign(input, { up: false, down: false })
 
-onMounted(() => {
-  window.addEventListener('keydown', onDown)
-  window.addEventListener('keyup', onUp)
-  window.addEventListener('pointerup', release)
-  window.addEventListener('pointercancel', release)
-  raf = requestAnimationFrame(frame)
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onDown)
-  window.removeEventListener('keyup', onUp)
-  window.removeEventListener('pointerup', release)
-  window.removeEventListener('pointercancel', release)
-  cancelAnimationFrame(raf)
-})
+useEventListener(window, ['pointerup', 'pointercancel'], release)
+onMounted(() => (raf = requestAnimationFrame(frame)))
+onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
 <template>

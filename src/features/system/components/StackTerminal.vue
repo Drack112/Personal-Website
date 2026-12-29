@@ -24,6 +24,8 @@ onBeforeUnmount(() => window.clearInterval(timer))
 
 <template>
   <div class="term" role="region" aria-label="Stack">
+    <!-- .line keeps its spaces -->
+    <!-- prettier-ignore -->
     <div class="line dim">drack gnu/linux 6.6.6-cookie (tty1) · login: <b>{{ profile.handle }}</b></div>
 
     <div v-if="shown > 0" class="prompt">
@@ -31,10 +33,8 @@ onBeforeUnmount(() => window.clearInterval(timer))
       <span class="cmd">whoami</span>
     </div>
     <template v-if="shown > 1">
-      <div class="line cream">{{ profile.handle }} — {{ profile.headline.toLowerCase() }} · {{
-        profile.location.toLowerCase() }}</div>
-      <div class="line green">{{ profile.focus.join(' · ').toLowerCase() }} · {{ profile.specialties.toLowerCase() }}
-      </div>
+      <div class="line cream">{{ profile.handle }} — {{ profile.headline.toLowerCase() }} · {{ profile.location.toLowerCase() }}</div>
+      <div class="line green">{{ profile.focus.join(' · ').toLowerCase() }} · {{ profile.specialties.toLowerCase() }}</div>
     </template>
 
     <div v-if="shown > 2" class="prompt">
@@ -44,7 +44,9 @@ onBeforeUnmount(() => window.clearInterval(timer))
     <dl class="stack">
       <template v-for="(g, i) in stack" :key="g.label">
         <div v-if="shown > 3 + i" class="row">
-          <dt><span class="nf">{{ g.icon }}</span> {{ g.label }}</dt>
+          <dt>
+            <span class="nf">{{ g.icon }}</span> {{ g.label }}
+          </dt>
           <dd>{{ g.items.join(' · ').toLowerCase() }}</dd>
         </div>
       </template>

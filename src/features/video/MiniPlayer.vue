@@ -110,16 +110,36 @@ onBeforeUnmount(() => {
 
 <template>
   <Transition name="mini">
-    <section v-if="shown" ref="root" class="mini" :class="[corner, { dragging: drag }]" aria-label="Mini player"
+    <section
+      v-if="shown"
+      ref="root"
+      class="mini"
+      :class="[corner, { dragging: drag }]"
+      aria-label="Mini player"
       :style="{ '--w': skin.w, '--h': skin.h, ...(drag && { inset: `${drag.y}px auto auto ${drag.x}px` }) }"
-      @pointerdown="onDown" @pointermove="onMove" @pointerup="onUp" @pointercancel="onUp" @keydown.stop>
+      data-own-keys
+      @pointerdown="onDown"
+      @pointermove="onMove"
+      @pointerup="onUp"
+      @pointercancel="onUp"
+    >
       <CrtScreen class="tube" :style="tube" :noise="tuning" :tuning="tuning">
         <VideoSurface />
       </CrtScreen>
       <PixelCanvas :key="category?.skin ?? 'tv'" class="art" :width="skin.w" :height="skin.h" :draw="draw" :fps="15" />
       <span v-if="skin.title" class="title" :style="box(skin.title)" :title="item?.title">{{ item?.title }}</span>
-      <button v-for="k in keys" :key="k.key" type="button" class="key" :class="k.key" :style="box(skin.keys[k.key])"
-        :aria-label="k.label" :title="k.label" :disabled="k.off" @click="press(k.key)" />
+      <button
+        v-for="k in keys"
+        :key="k.key"
+        type="button"
+        class="key"
+        :class="k.key"
+        :style="box(skin.keys[k.key])"
+        :aria-label="k.label"
+        :title="k.label"
+        :disabled="k.off"
+        @click="press(k.key)"
+      />
     </section>
   </Transition>
 </template>

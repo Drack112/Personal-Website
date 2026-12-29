@@ -1,8 +1,8 @@
 import { ref } from 'vue'
 import { useStorage } from '@vueuse/core'
 
+import { start } from '@/composables/usePerks'
 import { sfx } from '@/composables/useSound'
-import { start } from '@/features/secrets/perks'
 import { secrets, type Secret } from '@/data/secrets'
 
 const TOAST_MS = 5000

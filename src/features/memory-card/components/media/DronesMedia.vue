@@ -45,7 +45,10 @@ const LIGHTS = [16, 24, 32, 40, 48]
     <path class="yellow" d="M5 51h54v9H5z" />
     <path class="tar" d="M12 51h8l-6 9H6zM28 51h8l-6 9h-8zM44 51h8l-6 9h-8z" />
     <rect class="screen" x="14" y="25" width="36" height="22" rx="2" />
-    <path class="snow" d="M3 10c4-6 10-3 14-5s9-3 14-1 9-2 14 0 13 0 16 6c1 5-3 7-6 5s-5 5-9 4-4-4-8-3-5 5-10 4-4-5-9-4-6 3-10 1-8-2-6-7z" />
+    <path
+      class="snow"
+      d="M3 10c4-6 10-3 14-5s9-3 14-1 9-2 14 0 13 0 16 6c1 5-3 7-6 5s-5 5-9 4-4-4-8-3-5 5-10 4-4-5-9-4-6 3-10 1-8-2-6-7z"
+    />
   </svg>
 </template>
 

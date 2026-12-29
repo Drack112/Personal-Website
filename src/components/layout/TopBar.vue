@@ -3,18 +3,18 @@ import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import { useClock } from '@/composables/useClock'
-import { useLastfm } from '@/composables/useLastfm'
+import { useListens } from '@/composables/useListens'
 import { settings } from '@/composables/useSettings'
 import { sfx } from '@/composables/useSound'
 import { nf } from '@/data/icons'
 
 const route = useRoute()
 const now = useClock()
-const lastfm = useLastfm()
+const listens = useListens()
 
 const clock = computed(() => now.value.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))
 const date = computed(() => now.value.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }).toUpperCase())
-const playing = computed(() => (lastfm.current.value?.nowPlaying ? lastfm.current.value : null))
+const playing = computed(() => (listens.current.value?.nowPlaying ? listens.current.value : null))
 
 function toggleSound() {
   settings.sound.value = !settings.sound.value
@@ -30,8 +30,8 @@ function toggleCrt() {
   sfx.select()
 }
 
-onMounted(lastfm.start)
-onBeforeUnmount(lastfm.stop)
+onMounted(listens.start)
+onBeforeUnmount(listens.stop)
 </script>
 
 <template>

@@ -17,7 +17,9 @@ watch([() => props.active, () => props.category.id], () => {
 
 <template>
   <aside class="guide-col framed">
-    <h3 class="pixel guide-head"><span class="nf">{{ nf.clock }}</span> TV GUIDE</h3>
+    <h3 class="pixel guide-head">
+      <span class="nf">{{ nf.clock }}</span> TV GUIDE
+    </h3>
     <ol ref="list" class="guide">
       <li v-for="(it, i) in category.items" :key="it.screen.key">
         <button type="button" :class="{ on: i === active }" :aria-current="i === active" @click="emit('select', i)">

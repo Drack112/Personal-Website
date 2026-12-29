@@ -45,7 +45,11 @@ interface Thing {
 /** an endless run: jump what is low, duck what is high, and it only gets faster */
 export function runner(): Game {
   const [bg, far, near, walk, crouch] = [sky, city, spire, vWalk, vRest].map(image) as [
-    HTMLImageElement, HTMLImageElement, HTMLImageElement, HTMLImageElement, HTMLImageElement,
+    HTMLImageElement,
+    HTMLImageElement,
+    HTMLImageElement,
+    HTMLImageElement,
+    HTMLImageElement,
   ]
   let things: Thing[] = []
   let gone = 0
@@ -121,10 +125,16 @@ export function runner(): Game {
       tile(g, far, gone * 0.12)
       tile(g, near, gone * 0.35)
       ground(g, gone)
-      if (motion) for (let i = 0; i < 26; i++) {
-        g.fillStyle = '#c4c4ea'
-        g.fillRect(Math.round((((i * 83 - gone * (0.5 + (i % 3) * 0.2)) % W) + W) % W), Math.round((i * 47 + time * (18 + (i % 4) * 9)) % GROUND), i % 4 ? 1 : 2, i % 4 ? 1 : 2)
-      }
+      if (motion)
+        for (let i = 0; i < 26; i++) {
+          g.fillStyle = '#c4c4ea'
+          g.fillRect(
+            Math.round((((i * 83 - gone * (0.5 + (i % 3) * 0.2)) % W) + W) % W),
+            Math.round((i * 47 + time * (18 + (i % 4) * 9)) % GROUND),
+            i % 4 ? 1 : 2,
+            i % 4 ? 1 : 2,
+          )
+        }
       // day is the night inverted and washed in lilac, coming in from the right
       const wide = Math.round(W * day)
       if (wide) {
@@ -145,7 +155,8 @@ export function runner(): Game {
       if (duck) {
         g.drawImage(crouch, (Math.floor(time * 6) % 10) * 62, 0, 62, 49, X + 14, top - 48, 62, 49)
         g.fillStyle = '#fff'
-        for (let i = 0; i < 6; i++) g.fillRect(X + 34 - ((i * 13 + Math.floor(gone)) % 34), GROUND - ((i * 5 + Math.floor(gone / 5)) % 7), 2, 2)
+        for (let i = 0; i < 6; i++)
+          g.fillRect(X + 34 - ((i * 13 + Math.floor(gone)) % 34), GROUND - ((i * 5 + Math.floor(gone / 5)) % 7), 2, 2)
       } else g.drawImage(walk, (y > 0 ? 4 : Math.floor(gone / 9) % 16) * 89, 0, 89, 51, X, top - 50, 89, 51)
     },
   }

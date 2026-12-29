@@ -29,7 +29,11 @@ const router = createRouter({
       path: '/menu',
       name: 'menu',
       component: MenuView,
-      meta: { title: 'MAIN MENU', accent: 'var(--lime)', hints: [{ button: '□', key: '`', label: 'Terminal' }, { button: '△', key: '↑↓', label: 'Move' }, enter] },
+      meta: {
+        title: 'MAIN MENU',
+        accent: 'var(--lime)',
+        hints: [{ button: '□', key: '`', label: 'Terminal' }, { button: '△', key: '↑↓', label: 'Move' }, enter],
+      },
     },
     {
       path: '/memory-card/:slot?',
@@ -38,7 +42,12 @@ const router = createRouter({
       meta: {
         title: 'MEMORY CARD',
         accent: 'var(--lime)',
-        hints: [{ button: '□', key: 'Tab', label: 'Switch card' }, { button: '△', key: '←↑→↓', label: 'Move' }, { ...enter, label: 'Load save' }, back],
+        hints: [
+          { button: '□', key: 'Tab', label: 'Switch card' },
+          { button: '△', key: '←↑→↓', label: 'Move' },
+          { ...enter, label: 'Load save' },
+          back,
+        ],
       },
     },
     {
@@ -60,7 +69,12 @@ const router = createRouter({
       meta: {
         title: 'VIDEO',
         accent: 'var(--cream)',
-        hints: [{ button: '□', key: '↑↓', label: 'Category' }, { button: '△', key: '←→', label: 'Episode' }, { button: '✕', key: 'P', label: 'Power' }, back],
+        hints: [
+          { button: '□', key: '↑↓', label: 'Category' },
+          { button: '△', key: '←→', label: 'Episode' },
+          { button: '✕', key: 'P', label: 'Power' },
+          back,
+        ],
       },
     },
     { path: '/:pathMatch(.*)*', redirect: '/menu' },

@@ -24,12 +24,22 @@ const emit = defineEmits<{ select: [slot: Slot] }>()
 
 <template>
   <div class="slots" role="tablist">
-    <button v-for="tab in TABS" :key="tab.id" type="button" role="tab" class="card-tab" :class="{ on: active === tab.id }"
-      :aria-selected="active === tab.id" @click="emit('select', tab.id)">
+    <button
+      v-for="tab in TABS"
+      :key="tab.id"
+      type="button"
+      role="tab"
+      class="card-tab"
+      :class="{ on: active === tab.id }"
+      :aria-selected="active === tab.id"
+      @click="emit('select', tab.id)"
+    >
       <CardChip />
       <span class="tab-text">
         <span class="pixel">MEMORY CARD {{ tab.number }}</span>
-        <span class="tab-sub"><span class="nf">{{ tab.icon }}</span> {{ tab.name }}</span>
+        <span class="tab-sub"
+          ><span class="nf">{{ tab.icon }}</span> {{ tab.name }}</span
+        >
       </span>
     </button>
     <span class="used">{{ count }} saves · {{ used }}</span>

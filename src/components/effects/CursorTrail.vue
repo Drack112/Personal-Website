@@ -55,7 +55,8 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onMove))
       :key="s.id"
       class="spark"
       :style="{ left: `${s.x + 14}px`, top: `${s.y + 16}px`, color: s.color, '--drift': `${s.drift}px` }"
-    ><span v-if="s.art" class="art" v-html="s.art" /><template v-else>{{ s.glyph }}</template></span>
+      ><span v-if="s.art" class="art" v-html="s.art" /><template v-else>{{ s.glyph }}</template></span
+    >
   </div>
 </template>
 

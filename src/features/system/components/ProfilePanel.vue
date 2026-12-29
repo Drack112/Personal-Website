@@ -38,24 +38,35 @@ const yearsCoding = computed(() => new Date().getFullYear() - Number(experience.
       </div>
       <p class="pixel handle">{{ profile.handle }}</p>
       <p class="real">{{ profile.name }}</p>
-      <p class="muted"><span class="nf">{{ nf.map }}</span> {{ profile.location }}</p>
+      <p class="muted">
+        <span class="nf">{{ nf.map }}</span> {{ profile.location }}
+      </p>
       <ul class="numbers">
-        <li><b>{{ user?.public_repos ?? '··' }}</b> repos</li>
-        <li><b>{{ stars }}</b> stars</li>
-        <li><b>{{ user?.followers ?? '··' }}</b> followers</li>
-        <li><b>{{ memberSince }}</b> on github</li>
+        <li>
+          <b>{{ user?.public_repos ?? '··' }}</b> repos
+        </li>
+        <li>
+          <b>{{ stars }}</b> stars
+        </li>
+        <li>
+          <b>{{ user?.followers ?? '··' }}</b> followers
+        </li>
+        <li>
+          <b>{{ memberSince }}</b> on github
+        </li>
       </ul>
     </div>
     <div class="bio">
-      <p class="headline">
-        {{ profile.headline }} <span class="sep">|</span> {{ profile.focus.join(' · ') }}
-      </p>
-      <p class="muted">{{ profile.specialties }} <span class="sep">|</span> {{profile.domains.map((d) =>
-        d.name).join(' · ')}}</p>
+      <p class="headline">{{ profile.headline }} <span class="sep">|</span> {{ profile.focus.join(' · ') }}</p>
+      <p class="muted">{{ profile.specialties }} <span class="sep">|</span> {{ profile.domains.map((d) => d.name).join(' · ') }}</p>
       <p v-for="p in profile.about" :key="p">{{ p }}</p>
       <p>{{ profile.beyondCode }}</p>
-      <p class="fan"><span class="nf">{{ nf.tv }}</span> {{ profile.fan }}</p>
-      <p class="status"><span class="nf">{{ nf.bell }}</span> {{ profile.status }}</p>
+      <p class="fan">
+        <span class="nf">{{ nf.tv }}</span> {{ profile.fan }}
+      </p>
+      <p class="status">
+        <span class="nf">{{ nf.bell }}</span> {{ profile.status }}
+      </p>
 
       <h3 class="pixel sub">BIOS · LANGUAGES</h3>
       <div class="langs">
@@ -65,8 +76,7 @@ const yearsCoding = computed(() => new Date().getFullYear() - Number(experience.
           <span class="pct">{{ l.pct }}%</span>
         </div>
       </div>
-      <p class="muted small">{{ yearsCoding }}+ years shipping backend systems · share of public GitHub repos by
-        language</p>
+      <p class="muted small">{{ yearsCoding }}+ years shipping backend systems · share of public GitHub repos by language</p>
     </div>
   </div>
 </template>

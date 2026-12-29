@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 
-import type { Track } from '@/composables/useLastfm'
+import type { Track } from '@/composables/useListens'
 import { nf } from '@/data/icons'
 
 const COVER_PX = 24
@@ -40,8 +40,7 @@ const textWidth = (s: string) => [...s].reduce((n, ch) => n + (ch.codePointAt(0)
 <template>
   <div class="label">
     <div class="cover">
-      <canvas v-show="coverUrl" ref="cover" :width="COVER_PX" :height="COVER_PX"
-        :aria-label="track?.album || track?.name" role="img" />
+      <canvas v-show="coverUrl" ref="cover" :width="COVER_PX" :height="COVER_PX" :aria-label="track?.album || track?.name" role="img" />
       <span v-if="!coverUrl" class="nf">{{ nf.music }}</span>
     </div>
     <div class="info">
@@ -49,7 +48,7 @@ const textWidth = (s: string) => [...s].reduce((n, ch) => n + (ch.codePointAt(0)
         <span :class="{ marquee: textWidth(track.name) > MARQUEE_WIDTH }">{{ track.name }}</span>
       </a>
       <span v-else class="title">insert cookie...</span>
-      <span class="artist">{{ track ? track.artist : offline ? 'last.fm offline' : 'loading tape' }}</span>
+      <span class="artist">{{ track ? track.artist : offline ? 'tape deck offline' : 'loading tape' }}</span>
     </div>
   </div>
 </template>

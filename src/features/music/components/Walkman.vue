@@ -8,13 +8,13 @@ import { theme } from '@/composables/useTheme'
 import { themes } from '@/data/themes'
 import { place, type Pixels } from '@/lib/pixel'
 import { nf } from '@/data/icons'
-import TapeCuts from '@/features/secrets/hunts/TapeCuts.vue'
 
 import { LAYOUTS, drawWalkman, type Key } from '../art/walkmanArt'
 import { useDeck } from '../composables/useDeck'
 import { mmss } from '../format'
 import CassetteLabel from './CassetteLabel.vue'
 import JCard from './JCard.vue'
+import TapeCuts from './TapeCuts.vue'
 
 const KEY_LABELS: Record<Key, string> = {
   rew: 'Rewind: older track',
@@ -83,12 +83,20 @@ const spot = (r: { x: number; y: number; w: number; h: number }) => place(r, L.v
         </TapeCuts>
         <CassetteLabel v-else :style="spot(L.label)" :track="shown" :cover-url="coverUrl" :offline="offline" />
 
-        <button v-for="k in L.keys" :key="k.id" type="button" class="key" :style="spot(k)"
-          :aria-label="KEY_LABELS[k.id]" :aria-pressed="k.id === 'play' ? down === 'play' : undefined"
-          @click="press(k.id)" />
+        <button
+          v-for="k in L.keys"
+          :key="k.id"
+          type="button"
+          class="key"
+          :style="spot(k)"
+          :aria-label="KEY_LABELS[k.id]"
+          :aria-pressed="k.id === 'play' ? down === 'play' : undefined"
+          @click="press(k.id)"
+        />
 
-        <p class="sr-only" aria-live="polite">{{ status }}<template v-if="shown">: {{ shown.name }} by {{ shown.artist
-        }}</template></p>
+        <p class="sr-only" aria-live="polite">
+          {{ status }}<template v-if="shown">: {{ shown.name }} by {{ shown.artist }}</template>
+        </p>
       </div>
 
       <div class="actions">

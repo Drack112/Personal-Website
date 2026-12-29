@@ -80,7 +80,12 @@ function caseBody(p: Pixels, t: number, s: TvState) {
   p.hline(18, 191, 220, C.case0)
   p.hline(18, 192, 220, C.case4)
 
-  for (const [x, y] of [[18, 52], [236, 52], [18, 196], [236, 196]] as const) {
+  for (const [x, y] of [
+    [18, 52],
+    [236, 52],
+    [18, 196],
+    [236, 196],
+  ] as const) {
     p.rect(x, y, 3, 3, C.metal0)
     p.px(x, y, C.metal2)
     p.line(x, y + 2, x + 2, y, C.case0)
@@ -184,7 +189,11 @@ function controls(p: Pixels, t: number, s: TvState) {
 }
 
 function frontJacks(p: Pixels) {
-  const jacks: [number, string][] = [[30, C.rcaYellow], [40, C.rcaWhite], [50, C.rcaRed]]
+  const jacks: [number, string][] = [
+    [30, C.rcaYellow],
+    [40, C.rcaWhite],
+    [50, C.rcaRed],
+  ]
   for (const [x, c] of jacks) {
     p.disc(x, 197, 3, C.line)
     p.disc(x, 197, 2, c)
@@ -222,7 +231,10 @@ function vcr(p: Pixels, t: number, s: TvState) {
   if (counting) {
     const sec = Math.floor(s.playTime!)
     const two = (n: number) => String(n).padStart(2, '0')
-    const text = sec < 3600 ? `${two(Math.floor(sec / 60))}:${two(sec % 60)}` : `${String(Math.floor(sec / 3600)).padStart(2, ' ')}:${two(Math.floor(sec / 60) % 60)}`
+    const text =
+      sec < 3600
+        ? `${two(Math.floor(sec / 60))}:${two(sec % 60)}`
+        : `${String(Math.floor(sec / 3600)).padStart(2, ' ')}:${two(Math.floor(sec / 60) % 60)}`
     p.segText(147, 217, text, 5, 9, C.vfd, null, 2)
     if (s.playing) {
       const f = t ? Math.floor(t * 4) % 3 : 0

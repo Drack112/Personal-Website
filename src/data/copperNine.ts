@@ -38,9 +38,7 @@ export const copperNine: Scene = {
     {
       src: spire,
       width: 800,
-      parts: [
-        { src: beacon, x: 203, y: 25, w: 7, h: 7, frames: 8, seconds: 2 },
-      ],
+      parts: [{ src: beacon, x: 203, y: 25, w: 7, h: 7, frames: 8, seconds: 2 }],
     },
     {
       src: outpost,

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { Track } from '@/composables/useLastfm'
+import { useListens, type Track } from '@/composables/useListens'
 import { songKey } from '@/composables/usePreview'
-import { profile } from '@/data/profile'
 
 import { ago } from '../format'
 
 const MAX_TRACKS = 8
+
+const { user, page } = useListens()
 
 defineProps<{
   tracks: Track[]
@@ -31,7 +32,7 @@ const emit = defineEmits<{
       </li>
     </ol>
     <p v-else class="empty">nothing recorded yet...</p>
-    <a class="sign" :href="profile.links.lastfm" target="_blank" rel="noopener">♥ drack112 on last.fm</a>
+    <a class="sign" :href="page" target="_blank" rel="noopener">♥ {{ user || 'me' }} on listenbrainz</a>
   </aside>
 </template>
 

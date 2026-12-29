@@ -1,42 +1,40 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
 
 import CreditsWindow from '@/components/layout/CreditsWindow.vue'
+import { useKeys } from '@/composables/useKeys'
 import { sfx } from '@/composables/useSound'
-import { overlayOpen } from '@/composables/useUi'
+import { useOverlay } from '@/composables/useUi'
 
 const open = ref(false)
+const layer = useOverlay(() => open.value)
 
 function show() {
   open.value = true
-  overlayOpen.value = true
   sfx.open()
 }
 
 function close() {
   open.value = false
-  overlayOpen.value = false
   sfx.close()
 }
 
-function onKey(e: KeyboardEvent) {
-  if (!open.value || e.key === 'Tab') return
-  e.stopImmediatePropagation()
-  if (e.key === 'Escape' || e.key === 'Backspace') {
-    e.preventDefault()
-    close()
-  }
-}
-
-onMounted(() => window.addEventListener('keydown', onKey, { capture: true }))
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKey, { capture: true })
-  if (open.value) overlayOpen.value = false
-})
+useKeys((e) => {
+  if (e.key !== 'Escape' && e.key !== 'Backspace') return
+  close()
+  return true
+}, layer)
 </script>
 
 <template>
-  <button type="button" class="badge" aria-label="Credits and copyright notices" title="Credits & rights" @click="show" @pointerenter="sfx.move()">
+  <button
+    type="button"
+    class="badge"
+    aria-label="Credits and copyright notices"
+    title="Credits & rights"
+    @click="show"
+    @pointerenter="sfx.move()"
+  >
     <span class="mark pixel">!</span>
   </button>
 

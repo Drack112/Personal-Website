@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useResizeObserver } from '@vueuse/core'
 
 import { useGithub } from '@/composables/useGithub'
+import { useKeys } from '@/composables/useKeys'
 import { useMenuNav } from '@/composables/useMenuNav'
+import { toggle } from '@/composables/usePerks'
 import { sfx } from '@/composables/useSound'
-import { overlayOpen } from '@/composables/useUi'
 import { nf } from '@/data/icons'
-
-import { toggle } from '@/features/secrets/perks'
 
 import MemoryCardIcon from './components/MemoryCardIcon.vue'
 import SaveDetail from './components/SaveDetail.vue'
@@ -24,9 +23,7 @@ const route = useRoute()
 const router = useRouter()
 const { loading, error } = useGithub()
 
-const slot = computed<Slot>(() =>
-  SLOTS.find((s) => s === route.params.slot) ?? 'github',
-)
+const slot = computed<Slot>(() => SLOTS.find((s) => s === route.params.slot) ?? 'github')
 
 const { saves, count, used } = useSaves(slot)
 
@@ -79,26 +76,18 @@ function switchSlot(next: Slot) {
   router.replace(`/memory-card/${next}`)
 }
 
-function onKey(event: KeyboardEvent) {
-  if (overlayOpen.value) return
-  if (open.value && ['Escape', 'Backspace'].includes(event.key)) {
-    event.preventDefault()
-    event.stopImmediatePropagation()
+useKeys((e) => {
+  if (open.value) {
+    if (e.key !== 'Escape' && e.key !== 'Backspace') return
     sfx.back()
     close()
-    return
+    return true
   }
-
-  if (!open.value && ['1', '2', '3', 'Tab'].includes(event.key)) {
-    event.preventDefault()
-
-    const next = event.key === 'Tab' ? SLOTS.indexOf(slot.value) + 1 : Number(event.key) - 1
-    switchSlot(SLOTS[next % SLOTS.length]!)
-  }
-}
-
-onMounted(() => window.addEventListener('keydown', onKey, true))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
+  if (!['1', '2', '3', 'Tab'].includes(e.key)) return
+  const next = e.key === 'Tab' ? SLOTS.indexOf(slot.value) + 1 : Number(e.key) - 1
+  switchSlot(SLOTS[next % SLOTS.length]!)
+  return true
+})
 </script>
 
 <template>
@@ -111,10 +100,25 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
         <p v-else-if="slot === 'github' && error" class="state">
           <span class="nf">{{ nf.save }}</span> {{ error }}
         </p>
-        <button v-for="(s, i) in saves" :key="s.id" type="button" class="slot-btn" :aria-label="`${s.label}, ${s.date}`"
-          @pointerenter="nav.hover(i)" @focus="nav.hover(i)" @click="openSave(i)">
-          <MemoryCardIcon :glyph="s.glyph" :color="s.color" :label="s.label" :badge="s.badge" :media="s.media" :locked="s.locked"
-            :selected="i === nav.index.value" />
+        <button
+          v-for="(s, i) in saves"
+          :key="s.id"
+          type="button"
+          class="slot-btn"
+          :aria-label="`${s.label}, ${s.date}`"
+          @pointerenter="nav.hover(i)"
+          @focus="nav.hover(i)"
+          @click="openSave(i)"
+        >
+          <MemoryCardIcon
+            :glyph="s.glyph"
+            :color="s.color"
+            :label="s.label"
+            :badge="s.badge"
+            :media="s.media"
+            :locked="s.locked"
+            :selected="i === nav.index.value"
+          />
         </button>
       </div>
 

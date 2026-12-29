@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, ref } from 'vue'
+import { useEventListener } from '@vueuse/core'
 
 import BevelButton from '@/components/ui/BevelButton.vue'
 import RetroWindow from '@/components/ui/RetroWindow.vue'
 import ShellPrompt from '@/components/ui/ShellPrompt.vue'
+import { useKeys } from '@/composables/useKeys'
 import { sfx } from '@/composables/useSound'
-import { overlayOpen } from '@/composables/useUi'
+import { useOverlay } from '@/composables/useUi'
 import { nf } from '@/data/icons'
 import { profile } from '@/data/profile'
 
@@ -15,6 +17,7 @@ import { useCookieRoll } from './composables/useCookieRoll'
 const { log, art, done, busy, roll, formed, cancel } = useCookieRoll(measure)
 
 const open = ref(false)
+const layer = useOverlay(() => open.value)
 const wrap = ref<HTMLElement>()
 const box = ref({ w: 600, h: 360 })
 
@@ -26,7 +29,6 @@ function measure() {
 async function show() {
   if (open.value) return
   open.value = true
-  overlayOpen.value = true
   sfx.open()
 
   await nextTick()
@@ -36,61 +38,32 @@ async function show() {
 function close() {
   cancel()
   open.value = false
-  overlayOpen.value = false
   sfx.close()
 }
 
-function onOpenCookie() {
+useKeys((e) => {
+  if (e.key.toLowerCase() !== 'c') return
   void show()
-}
-
-function onKey(e: KeyboardEvent) {
-  if (!open.value) {
-    const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
-    if (!typing && !overlayOpen.value && (e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey && !e.altKey && document.querySelector('.top')) {
-      e.preventDefault()
-      void show()
-    }
-    return
-  }
-  if (e.key === 'Tab') return
-  e.stopImmediatePropagation()
-  if (e.key === 'Escape' || e.key === 'Backspace') {
-    e.preventDefault()
-    close()
-  } else if ((e.key === 'Enter' || e.key === ' ') && done.value) {
-    e.preventDefault()
+  return true
+})
+useKeys((e) => {
+  if (e.key === 'Escape' || e.key === 'Backspace') close()
+  else if ((e.key === 'Enter' || e.key === ' ') && done.value) {
     sfx.select()
     void roll()
-  }
-}
+  } else return
+  return true
+}, layer)
 
-onMounted(() => {
-  window.addEventListener('lk:open-cookie', onOpenCookie)
-  window.addEventListener('keydown', onKey, { capture: true })
-  window.addEventListener('resize', measure)
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('lk:open-cookie', onOpenCookie)
-  window.removeEventListener('keydown', onKey, { capture: true })
-  window.removeEventListener('resize', measure)
-  overlayOpen.value = false
-})
+useEventListener(window, 'lk:open-cookie', () => void show())
+useEventListener(window, 'resize', measure)
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="overlay">
       <div v-if="open" class="overlay" @click.self="close">
-        <RetroWindow
-          class="cookie-win"
-          title="open-the-cookie.exe"
-          :icon="nf.cookie"
-          accent="var(--orange)"
-          closable
-          @close="close"
-        >
+        <RetroWindow class="cookie-win" title="open-the-cookie.exe" :icon="nf.cookie" accent="var(--orange)" closable @close="close">
           <div class="term">
             <div class="prompt">
               <ShellPrompt :user="`${profile.handle}@portfolio`" />

@@ -1,7 +1,7 @@
 import { ref, watchEffect } from 'vue'
-import axios from 'axios'
 
 import { settings } from '@/composables/useSettings'
+import { getJson } from '@/lib/http'
 
 export interface Song {
   artist: string
@@ -55,14 +55,11 @@ async function find(song: Song): Promise<Hit | null> {
   let hit: Hit | null = null
   for (const country of STORES) {
     try {
-      const { data } = await axios.get<{ results: ItunesSong[] }>('https://itunes.apple.com/search', {
+      const { results } = await getJson<{ results: ItunesSong[] }>('https://itunes.apple.com/search', {
         params: { term, entity: 'song', limit: '10', country },
         timeout: 8000,
       })
-      const { results } = data
-      const m = results.find(
-        (s) => s.previewUrl && close(s.trackName, song.name) && close(s.artistName, song.artist),
-      )
+      const m = results.find((s) => s.previewUrl && close(s.trackName, song.name) && close(s.artistName, song.artist))
       if (m) {
         hit = {
           url: m.previewUrl!,
@@ -70,7 +67,9 @@ async function find(song: Song): Promise<Hit | null> {
         }
         break
       }
-    } catch {}
+    } catch {
+      // this store did not answer, try the next one
+    }
   }
   cache.set(k, hit)
   return hit

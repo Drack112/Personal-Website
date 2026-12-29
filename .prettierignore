@@ -1,0 +1,8 @@
+dist
+.vercel
+.claude
+assets-src
+src/assets
+public
+pnpm-lock.yaml
+README.md

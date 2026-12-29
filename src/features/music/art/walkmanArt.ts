@@ -197,7 +197,12 @@ function body(p: Pixels, s: WalkmanState) {
   for (let y = 94; y < 124; y += 2) p.hline(222, y, 4, C.metal0)
   p.vline(222, 93, 32, C.metal3)
 
-  for (const [x, y] of [[83, 63], [215, 63], [83, 183], [215, 183]] as const) {
+  for (const [x, y] of [
+    [83, 63],
+    [215, 63],
+    [83, 183],
+    [215, 183],
+  ] as const) {
     p.rect(x, y, 3, 3, C.body0)
     p.px(x + 1, y + 1, C.metal2)
   }
@@ -210,7 +215,13 @@ function cassette(p: Pixels, t: number, s: WalkmanState) {
   p.rrect(92, 67, 116, 67, 3, C.shell0)
   p.rrect(93, 68, 114, 65, 2, C.shell1)
   p.hline(94, 68, 112, C.shell2)
-  for (const [x, y] of [[95, 70], [203, 70], [95, 129], [203, 129], [148, 129]] as const) {
+  for (const [x, y] of [
+    [95, 70],
+    [203, 70],
+    [95, 129],
+    [203, 129],
+    [148, 129],
+  ] as const) {
     p.rect(x, y, 2, 2, C.shell0)
     p.px(x, y, C.shell3)
   }

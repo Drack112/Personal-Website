@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import themeFile from '@/assets/vampire/alucard-theme.mid?url'
 import BevelButton from '@/components/ui/BevelButton.vue'
+import { useKeys } from '@/composables/useKeys'
 import { usePreview } from '@/composables/usePreview'
 import { nf } from '@/data/icons'
 import { theater } from '@/features/video/composables/useTheater'
+import { playNote } from '@/lib/instrument'
 
-import { playNote } from './instrument'
 import { readMidi, type Note } from './midi'
 
 // C2 to E4, the reach of the theme; two rows of the computer keyboard
 const LOW = 36
 const LETTERS = [...'zsxdcvgbhnjmq2w3er5t6y7ui9o0p']
 const KEYS = LETTERS.map((letter, i) => ({ midi: LOW + i, letter, black: [1, 3, 6, 8, 10].includes(i % 12) }))
-const HIGH = LOW + KEYS.length - 1
 const WHITES = KEYS.filter((k) => !k.black).length
 /** the only keys the theme needs */
 const THEME = new Set([37, 40, 42, 47, 52, 54, 55, 57, 59, 60, 62, 63, 64])
@@ -101,17 +101,15 @@ async function change(to: typeof mode.value) {
   raf = requestAnimationFrame(step)
 }
 
-function onKey(e: KeyboardEvent) {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+useKeys((e) => {
+  if (e.repeat) return
   const key = KEYS.find((k) => k.letter === e.key.toLowerCase())
   if (!key) return
-  e.preventDefault()
   press(key.midi)
-}
+  return true
+})
 
-onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKey)
   cancelAnimationFrame(raf)
   timers.forEach((t) => window.clearTimeout(t))
 })
@@ -120,24 +118,48 @@ onBeforeUnmount(() => {
 <template>
   <div class="organ">
     <div v-if="mode !== 'free'" class="roll" aria-hidden="true">
-      <i v-for="n in falling" :key="`${n.at}-${n.midi}`" :class="{ black: KEYS[n.midi - LOW]!.black }"
-        :style="{ ...places[n.midi - LOW], bottom: `${((n.at - now) / AHEAD) * 100}%`, height: `${(Math.max(0.12, n.lasts - 0.04) / AHEAD) * 100}%` }" />
+      <i
+        v-for="n in falling"
+        :key="`${n.at}-${n.midi}`"
+        :class="{ black: KEYS[n.midi - LOW]!.black }"
+        :style="{
+          ...places[n.midi - LOW],
+          bottom: `${((n.at - now) / AHEAD) * 100}%`,
+          height: `${(Math.max(0.12, n.lasts - 0.04) / AHEAD) * 100}%`,
+        }"
+      />
     </div>
     <div v-else class="pipes" aria-hidden="true">
-      <i v-for="(k, i) in KEYS" :key="k.midi" :class="{ on: lit.includes(k.midi) }" :style="{ height: `${58 + 42 * Math.sin((i / (KEYS.length - 1)) * Math.PI)}%` }" />
+      <i
+        v-for="(k, i) in KEYS"
+        :key="k.midi"
+        :class="{ on: lit.includes(k.midi) }"
+        :style="{ height: `${58 + 42 * Math.sin((i / (KEYS.length - 1)) * Math.PI)}%` }"
+      />
     </div>
     <div class="keys">
-      <button v-for="(k, i) in KEYS" :key="k.midi" type="button" :style="places[i]" :aria-label="`Key ${k.letter}`"
-        :class="{ black: k.black, on: lit.includes(k.midi), want: wanted.includes(k.midi), fits: THEME.has(k.midi) }" @pointerdown="press(k.midi)" @keydown.enter.prevent="press(k.midi)">
+      <button
+        v-for="(k, i) in KEYS"
+        :key="k.midi"
+        type="button"
+        :style="places[i]"
+        :aria-label="`Key ${k.letter}`"
+        :class="{ black: k.black, on: lit.includes(k.midi), want: wanted.includes(k.midi), fits: THEME.has(k.midi) }"
+        @pointerdown="press(k.midi)"
+        @keydown.enter.prevent="press(k.midi)"
+      >
         <span>{{ k.letter }}</span>
       </button>
     </div>
     <div class="foot">
-      <BevelButton small silent variant="orange" :icon="nf.music" :pressed="mode === 'listen'" @click="change('listen')">{{ mode === 'listen' ? 'STOP' : "ALUCARD'S THEME" }}</BevelButton>
+      <BevelButton small silent variant="orange" :icon="nf.music" :pressed="mode === 'listen'" @click="change('listen')">{{
+        mode === 'listen' ? 'STOP' : "ALUCARD'S THEME"
+      }}</BevelButton>
       <BevelButton small silent :pressed="mode === 'learn'" @click="change('learn')">LEARN</BevelButton>
       <BevelButton small @click="voice = voice === 'piano' ? 'organ' : 'piano'">{{ voice.toUpperCase() }}</BevelButton>
       <p>
-        play with the mouse or the letters; the red dots are the keys of <i>A Left Foot Trapped in a Sensual Seduction</i>, by Yasushi Ishii (Hellsing)
+        play with the mouse or the letters; the red dots are the keys of <i>A Left Foot Trapped in a Sensual Seduction</i>, by Yasushi Ishii
+        (Hellsing)
       </p>
     </div>
   </div>

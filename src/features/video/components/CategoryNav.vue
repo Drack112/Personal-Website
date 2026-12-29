@@ -26,8 +26,15 @@ const groups = computed(() =>
     <section v-for="g in groups" :key="g.name" class="group" :aria-label="g.name">
       <span class="group-name pixel">{{ g.name }}</span>
       <div class="group-cats">
-        <button v-for="c in g.categories" :key="c.id" type="button" class="cat" :class="{ on: c === active }"
-          :aria-current="c === active" @click="emit('select', categories.indexOf(c))">
+        <button
+          v-for="c in g.categories"
+          :key="c.id"
+          type="button"
+          class="cat"
+          :class="{ on: c === active }"
+          :aria-current="c === active"
+          @click="emit('select', categories.indexOf(c))"
+        >
           <span class="nf">{{ c.icon }}</span>
           <span class="cat-title pixel">{{ c.title }}</span>
           <span class="count">{{ c.items.length }}</span>

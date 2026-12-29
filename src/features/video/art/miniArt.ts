@@ -65,7 +65,10 @@ const tv: MiniSkin = {
   },
   draw(p, t, s) {
     const C = tvPalettes[s.theme]
-    for (const [x, y] of [[96, 2], [140, 5]] as const) {
+    for (const [x, y] of [
+      [96, 2],
+      [140, 5],
+    ] as const) {
       p.line(116, 15, x, y, C.metal1)
       p.line(116, 14, x, y - 1, C.metal3)
       p.disc(x, y, 1, C.metal2)

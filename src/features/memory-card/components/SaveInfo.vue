@@ -32,12 +32,18 @@ const emit = defineEmits<{ load: [] }>()
       </div>
     </dl>
     <p v-if="!save.locked" class="info-desc">
-      {{ save.repo
-        ? featuredRepos[save.repo.name] || save.repo.description || 'No description.'
-        : save.job ? save.job.summary || save.job.domain : save.secret?.text }}
+      {{
+        save.repo
+          ? featuredRepos[save.repo.name] || save.repo.description || 'No description.'
+          : save.job
+            ? save.job.summary || save.job.domain
+            : save.secret?.text
+      }}
     </p>
     <p v-if="save.secret" class="does">{{ save.secret.does }}</p>
-    <BevelButton v-if="!save.locked" variant="orange" small :icon="nf.save" @click="emit('load')">{{ save.badge === 'ON' ? 'STOP' : 'LOAD SAVE' }}</BevelButton>
+    <BevelButton v-if="!save.locked" variant="orange" small :icon="nf.save" @click="emit('load')">{{
+      save.badge === 'ON' ? 'STOP' : 'LOAD SAVE'
+    }}</BevelButton>
   </aside>
 </template>
 

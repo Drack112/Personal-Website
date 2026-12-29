@@ -13,7 +13,7 @@ import TopBar from '@/components/layout/TopBar.vue'
 import CookieWindow from '@/features/cookie/CookieWindow.vue'
 import QuakeTerminal from '@/features/terminal/QuakeTerminal.vue'
 import PerkLayer from '@/features/secrets/PerkLayer.vue'
-import { listenToConsole } from '@/features/secrets/hunts/devConsole'
+import { listenToConsole } from '@/features/secrets/devConsole'
 import MiniPlayer from '@/features/video/MiniPlayer.vue'
 
 const route = useRoute()

@@ -75,7 +75,9 @@ const look = computed(() => LOOKS[theme.value])
 .save.selected {
   background: color-mix(in srgb, var(--pick) 12%, transparent);
   border-color: var(--pick);
-  box-shadow: 0 0 0 3px var(--ink), 0 0 24px color-mix(in srgb, var(--pick) 35%, transparent);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 24px color-mix(in srgb, var(--pick) 35%, transparent);
 }
 
 .locked .media {

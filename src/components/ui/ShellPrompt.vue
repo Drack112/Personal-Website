@@ -5,7 +5,9 @@ defineProps<{ user: string }>()
 </script>
 
 <template>
-  <span class="seg a"><span class="nf">{{ nf.tux }}</span> {{ user }}</span><span class="seg b">~</span>
+  <span class="seg a"
+    ><span class="nf">{{ nf.tux }}</span> {{ user }}</span
+  ><span class="seg b">~</span>
 </template>
 
 <style scoped>

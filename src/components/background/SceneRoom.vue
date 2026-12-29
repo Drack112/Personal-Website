@@ -2,9 +2,9 @@
 import { computed, ref, useId } from 'vue'
 
 import type { Pose, Scene, Strip } from '@/data/vampireHall'
-import { PIPES, useEcho } from '@/features/secrets/hunts/useEcho'
-import { useKnock } from '@/features/secrets/hunts/useKnock'
 
+import { PIPES, useEcho } from './hunts/useEcho'
+import { useKnock } from './hunts/useKnock'
 import { useHotspot } from './useHotspot'
 import { useReactions } from './useReactions'
 
@@ -43,7 +43,10 @@ const keyframes = computed(() => {
     const to = pct((time += lasts), lap.value)
     const steps = Math.round((lasts / s.seconds) * s.frames)
     const end = pct(steps, s.frames - 1)
-    if (move) camera.push(`${from}{transform:${move === 'out' ? 'none' : 'translateX(var(--pan))'}}${to}{transform:${move === 'out' ? 'translateX(var(--pan))' : 'none'}}`)
+    if (move)
+      camera.push(
+        `${from}{transform:${move === 'out' ? 'none' : 'translateX(var(--pan))'}}${to}{transform:${move === 'out' ? 'translateX(var(--pan))' : 'none'}}`,
+      )
     rules.push(
       `@keyframes ${id}-${i}{${i ? '0%{visibility:hidden;animation-timing-function:steps(1)}' : ''}` +
         `${from}{visibility:visible;background-position-x:0;animation-timing-function:steps(${steps})}` +
@@ -64,7 +67,11 @@ const stand = (s: Pose, flip?: boolean) => {
 
 const front = props.scene.layers[props.scene.layers.length - 1]!
 const room = ref<HTMLElement>()
-const { now, done, touches } = useReactions(room, () => props.scene.walker, () => props.lit)
+const { now, done, touches } = useReactions(
+  room,
+  () => props.scene.walker,
+  () => props.lit,
+)
 
 const { x, y, w, h, hunt } = props.scene.secret
 const { lit: answer, on: waiting, touch } = hunt === 'echo' ? useEcho('mizer-menu') : useKnock('drones-menu')
@@ -88,8 +95,13 @@ useHotspot((e) => {
 
 <template>
   <div ref="room" class="room" :class="{ held: now || waiting }" :style="{ '--lap': `${lap}s`, '--camera': `${id}-camera` }">
-    <i v-for="(f, i) in scene.flock" :key="`f${i}`" class="flyer" :class="{ back: f.back }"
-      :style="{ animationDuration: `${f.crossing}s`, animationDelay: `${-f.delay}s` }">
+    <i
+      v-for="(f, i) in scene.flock"
+      :key="`f${i}`"
+      class="flyer"
+      :class="{ back: f.back }"
+      :style="{ animationDuration: `${f.crossing}s`, animationDelay: `${-f.delay}s` }"
+    >
       <i class="flap" :style="{ ...strip(f.strip, 0, f.y, W), width: pct(f.strip.w * f.size, W), height: pct(f.strip.h * f.size, H) }" />
     </i>
     <div v-for="l in scene.layers" :key="l.src" class="layer" :style="{ width: pct(l.width, W), '--pan': pct(W - l.width, l.width) }">
@@ -98,10 +110,28 @@ useHotspot((e) => {
       <i v-for="(p, i) in l.parts" :key="i" class="strip" :style="strip(p, p.x, p.y, l.width)" />
       <i v-if="l === front && answer >= 0" class="answer" :class="hunt" :style="flash" />
     </div>
-    <i v-for="(a, i) in acts" :key="i" class="strip act" :class="{ still: i === still }" :style="{ ...stand(a.pose, a.flip), animationName: `${id}-${i}` }" />
-    <i v-if="now" :key="now.id" class="strip" :class="{ once: now.kind === 'click' }" :style="stand(now.pose, now.flip)" @animationend="done" />
+    <i
+      v-for="(a, i) in acts"
+      :key="i"
+      class="strip act"
+      :class="{ still: i === still }"
+      :style="{ ...stand(a.pose, a.flip), animationName: `${id}-${i}` }"
+    />
+    <i
+      v-if="now"
+      :key="now.id"
+      class="strip"
+      :class="{ once: now.kind === 'click' }"
+      :style="stand(now.pose, now.flip)"
+      @animationend="done"
+    />
     <i v-else-if="waiting" class="strip" :style="stand(scene.walker.look)" />
-    <span v-if="now?.kind === 'rest'" class="snore pixel" :style="{ left: pct(scene.walker.x, W), top: pct(scene.walker.feet - now.pose.h, H) }"><b>z</b><b>z</b><b>z</b></span>
+    <span
+      v-if="now?.kind === 'rest'"
+      class="snore pixel"
+      :style="{ left: pct(scene.walker.x, W), top: pct(scene.walker.feet - now.pose.h, H) }"
+      ><b>z</b><b>z</b><b>z</b></span
+    >
     <i v-for="s in scene.snow" :key="s.src" class="snow" :style="{ ...css(s.src), animationDuration: `${s.seconds}s` }" />
   </div>
   <component :is="'style'">{{ keyframes }}</component>

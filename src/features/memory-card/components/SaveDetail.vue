@@ -14,17 +14,33 @@ const emit = defineEmits<{ close: [] }>()
 <template>
   <Transition name="overlay">
     <div v-if="save" class="overlay" @click.self="emit('close')">
-      <RetroWindow class="detail" :title="save.repo ? save.repo.name : `${save.job!.company} · ${save.job!.role}`"
-        :icon="save.glyph" :accent="save.color" closable @close="emit('close')">
+      <RetroWindow
+        class="detail"
+        :title="save.repo ? save.repo.name : `${save.job!.company} · ${save.job!.role}`"
+        :icon="save.glyph"
+        :accent="save.color"
+        closable
+        @close="emit('close')"
+      >
         <template v-if="save.repo">
           <p class="lead">{{ featuredRepos[save.repo.name] || save.repo.description || 'No description yet.' }}</p>
           <p v-if="featuredRepos[save.repo.name] && save.repo.description" class="gh-desc">“{{ save.repo.description }}”</p>
           <ul class="stats">
-            <li><span class="nf">{{ save.glyph }}</span> {{ save.repo.language || 'mixed' }}</li>
-            <li><span class="nf">{{ nf.star }}</span> {{ save.repo.stargazers_count }}</li>
-            <li><span class="nf">{{ nf.fork }}</span> {{ save.repo.forks_count }}</li>
-            <li><span class="nf">{{ nf.save }}</span> {{ kb(save.repo.size) }}</li>
-            <li><span class="nf">{{ nf.clock }}</span> created {{ stamp(save.repo.created_at) }}</li>
+            <li>
+              <span class="nf">{{ save.glyph }}</span> {{ save.repo.language || 'mixed' }}
+            </li>
+            <li>
+              <span class="nf">{{ nf.star }}</span> {{ save.repo.stargazers_count }}
+            </li>
+            <li>
+              <span class="nf">{{ nf.fork }}</span> {{ save.repo.forks_count }}
+            </li>
+            <li>
+              <span class="nf">{{ nf.save }}</span> {{ kb(save.repo.size) }}
+            </li>
+            <li>
+              <span class="nf">{{ nf.clock }}</span> created {{ stamp(save.repo.created_at) }}
+            </li>
           </ul>
           <div v-if="save.repo.topics.length" class="tags">
             <span v-for="t in save.repo.topics" :key="t">#{{ t }}</span>
@@ -40,9 +56,15 @@ const emit = defineEmits<{ close: [] }>()
             <b>{{ save.job.role }}</b> at <b>{{ save.job.company }}</b>
           </p>
           <ul class="stats">
-            <li><span class="nf">{{ nf.clock }}</span> {{ save.date }} · {{ save.size }}</li>
-            <li><span class="nf">{{ nf.map }}</span> {{ save.job.place }} · {{ save.job.mode }}</li>
-            <li><span class="nf">{{ save.job.icon }}</span> {{ save.job.domain }}</li>
+            <li>
+              <span class="nf">{{ nf.clock }}</span> {{ save.date }} · {{ save.size }}
+            </li>
+            <li>
+              <span class="nf">{{ nf.map }}</span> {{ save.job.place }} · {{ save.job.mode }}
+            </li>
+            <li>
+              <span class="nf">{{ save.job.icon }}</span> {{ save.job.domain }}
+            </li>
           </ul>
           <p v-if="save.job.summary" class="gh-desc">{{ save.job.summary }}</p>
           <ul v-if="save.job.highlights.length" class="highlights">

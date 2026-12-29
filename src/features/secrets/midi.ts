@@ -18,7 +18,7 @@ export function readMidi(file: ArrayBuffer): Note[] {
   const tempos = [{ tick: 0, us: 500_000 }]
   const raw: { midi: number; from: number; to: number }[] = []
 
-  for (let p = 8 + d.getUint32(4); p + 8 <= file.byteLength; ) {
+  for (let p = 8 + d.getUint32(4); p + 8 <= file.byteLength;) {
     const end = Math.min(file.byteLength, p + 8 + d.getUint32(p + 4))
     const isTrack = tag(p) === 'MTrk'
     let q = p + 8
@@ -70,7 +70,9 @@ export function readMidi(file: ArrayBuffer): Note[] {
 
   // files often repeat one part on several instruments
   const notes: Note[] = []
-  for (const n of raw.map((r) => ({ midi: r.midi, at: seconds(r.from), lasts: seconds(r.to) - seconds(r.from) })).sort((a, b) => a.at - b.at)) {
+  for (const n of raw
+    .map((r) => ({ midi: r.midi, at: seconds(r.from), lasts: seconds(r.to) - seconds(r.from) }))
+    .sort((a, b) => a.at - b.at)) {
     let copy = false
     for (let i = notes.length - 1; i >= 0 && n.at - notes[i]!.at < SAME_NOTE_S; i--) copy ||= notes[i]!.midi === n.midi
     if (!copy) notes.push(n)

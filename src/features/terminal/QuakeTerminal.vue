@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, ref } from 'vue'
+import { useEventListener } from '@vueuse/core'
 
 import CrtScanlines from '@/components/crt/CrtScanlines.vue'
 import ShellPrompt from '@/components/ui/ShellPrompt.vue'
+import { useKeys } from '@/composables/useKeys'
 import { sfx } from '@/composables/useSound'
-import { overlayOpen } from '@/composables/useUi'
+import { useOverlay } from '@/composables/useUi'
 import { nf } from '@/data/icons'
 import { profile } from '@/data/profile'
 
@@ -13,6 +15,7 @@ import { useCommands } from './composables/useCommands'
 const { lines, say, run, complete, browse } = useCommands(close)
 
 const open = ref(false)
+const layer = useOverlay(() => open.value)
 const input = ref('')
 const field = ref<HTMLInputElement>()
 const scroller = ref<HTMLElement>()
@@ -25,7 +28,6 @@ async function scrollDown() {
 async function show() {
   if (open.value) return
   open.value = true
-  overlayOpen.value = true
   sfx.open()
   if (!lines.value.length) {
     say(`drack gnu/linux 6.6.6-cookie (tty2) · welcome, ${profile.handle}`, 'note')
@@ -39,7 +41,6 @@ async function show() {
 function close() {
   if (!open.value) return
   open.value = false
-  overlayOpen.value = false
   sfx.close()
 }
 
@@ -48,44 +49,29 @@ function toggle() {
   else void show()
 }
 
-function onKey(e: KeyboardEvent) {
-  const toggleKey = e.key === '`' || e.key === '~' || e.key === 'F2' || e.code === 'Backquote'
-  if (!open.value) {
-    const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
-    if (toggleKey && !typing && !overlayOpen.value) {
-      e.preventDefault()
-      void show()
-    }
-    return
-  }
-  e.stopImmediatePropagation()
-  if (toggleKey || e.key === 'Escape') {
-    e.preventDefault()
-    close()
-  } else if (e.key === 'Enter') {
-    e.preventDefault()
+const isToggle = (e: KeyboardEvent) => e.key === '`' || e.key === '~' || e.key === 'F2' || e.code === 'Backquote'
+
+useKeys((e) => {
+  if (!isToggle(e)) return
+  void show()
+  return true
+})
+useKeys((e) => {
+  if (isToggle(e) || e.key === 'Escape') close()
+  else if (e.key === 'Enter') {
     run(input.value)
     input.value = ''
     void scrollDown()
   } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-    e.preventDefault()
     input.value = browse(e.key === 'ArrowUp' ? 1 : -1)
   } else if (e.key === 'Tab') {
-    e.preventDefault()
     input.value = complete(input.value)
     void scrollDown()
-  }
-}
+  } else return
+  return true
+}, layer)
 
-onMounted(() => {
-  window.addEventListener('keydown', onKey, { capture: true })
-  window.addEventListener('lk:toggle-terminal', toggle)
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKey, { capture: true })
-  window.removeEventListener('lk:toggle-terminal', toggle)
-  if (open.value) overlayOpen.value = false
-})
+useEventListener(window, 'lk:toggle-terminal', toggle)
 </script>
 
 <template>

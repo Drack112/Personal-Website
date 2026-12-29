@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useGithub } from '@/composables/useGithub'
+import { useKeys } from '@/composables/useKeys'
 import { settings } from '@/composables/useSettings'
 import { markBooted } from '@/lib/boot'
 
@@ -28,22 +29,18 @@ function close() {
   timers.push(window.setTimeout(finish, CLOSE_MS))
 }
 
-function onKey(e: KeyboardEvent) {
+useKeys((e) => {
   if (!['Enter', 'Escape', ' '].includes(e.key)) return
-  e.preventDefault()
   close()
-}
+  return true
+})
 
 onMounted(() => {
   if (!settings.motion.value) return finish()
-  window.addEventListener('keydown', onKey)
   timers.push(window.setTimeout(close, FAILSAFE_MS))
 })
 
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKey)
-  timers.forEach((t) => window.clearTimeout(t))
-})
+onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
 </script>
 
 <template>

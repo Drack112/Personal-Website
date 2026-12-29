@@ -13,7 +13,22 @@ interface LogLine {
   pct?: number
 }
 
-const JOB_FRAMES = ['[*     ]', '[**    ]', '[***   ]', '[ ***  ]', '[  *** ]', '[   ***]', '[    **]', '[     *]', '[    **]', '[   ***]', '[  *** ]', '[ ***  ]', '[***   ]', '[**    ]']
+const JOB_FRAMES = [
+  '[*     ]',
+  '[**    ]',
+  '[***   ]',
+  '[ ***  ]',
+  '[  *** ]',
+  '[   ***]',
+  '[    **]',
+  '[     *]',
+  '[    **]',
+  '[   ***]',
+  '[  *** ]',
+  '[ ***  ]',
+  '[***   ]',
+  '[**    ]',
+]
 const JOB_TICK_MS = 85
 
 defineProps<{ closing?: boolean }>()
@@ -103,7 +118,7 @@ async function run() {
   await ok('Mounted memory card.')
   await ok(`Loaded skills: ${stack[0]!.items.slice(0, 4).join(', ').toLowerCase()} ...`)
   await job('GitHub sync', 9, () => `Started GitHub sync (${repos.value.length || 'all'} saves found).`)
-  await job('Last.fm scrobbler', 6, () => 'Started Last.fm scrobbler.')
+  await job('ListenBrainz scrobbler', 6, () => 'Started ListenBrainz scrobbler.')
   await ok('Started cookie jar (open-the-cookie.service).')
   await ok('Sealed outpost doors.')
   await ok('Reached target Personality Matrix.', 140)
@@ -141,11 +156,19 @@ onBeforeUnmount(() => timers.forEach((t) => window.clearTimeout(t)))
     </header>
     <div ref="logEl" class="log" aria-live="polite">
       <div v-for="(l, i) in out" :key="i" class="line" :class="l.kind">
-        <template v-if="l.kind === 'kern'"><span class="ts">{{ l.ts }}</span> {{ l.text }}</template>
+        <template v-if="l.kind === 'kern'"
+          ><span class="ts">{{ l.ts }}</span> {{ l.text }}</template
+        >
         <template v-else-if="l.kind === 'ok'"><span class="st ok">[ OK ]</span> {{ l.text }}</template>
-        <template v-else-if="l.kind === 'job'"><span class="st job">{{ JOB_FRAMES[l.frame ?? 0] }}</span> {{ l.text }}</template>
-        <template v-else-if="l.kind === 'prompt'"><span class="ps1">{{ profile.handle }}@portfolio</span>:<span class="ps2">~</span>$ {{ l.text }}</template>
-        <template v-else-if="l.kind === 'progress'">{{ l.text }} <span class="pbar">{{ barOf(l.pct) }}</span></template>
+        <template v-else-if="l.kind === 'job'"
+          ><span class="st job">{{ JOB_FRAMES[l.frame ?? 0] }}</span> {{ l.text }}</template
+        >
+        <template v-else-if="l.kind === 'prompt'"
+          ><span class="ps1">{{ profile.handle }}@portfolio</span>:<span class="ps2">~</span>$ {{ l.text }}</template
+        >
+        <template v-else-if="l.kind === 'progress'"
+          >{{ l.text }} <span class="pbar">{{ barOf(l.pct) }}</span></template
+        >
         <template v-else>{{ l.text }}</template>
       </div>
       <span v-if="!closing" class="cursor" />

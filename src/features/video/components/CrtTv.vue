@@ -162,12 +162,18 @@ defineExpose({ tune: step, power, turnOn })
 
       <PixelCanvas class="art" :width="W" :height="H" :draw="draw" :fps="15" />
 
-      <button type="button" class="spot round" :style="spot(DIAL)" aria-label="Next channel"
-        title="CH ▲ (scroll to tune)" @click="step(1)" @wheel.prevent="onWheel" />
+      <button
+        type="button"
+        class="spot round"
+        :style="spot(DIAL)"
+        aria-label="Next channel"
+        title="CH ▲ (scroll to tune)"
+        @click="step(1)"
+        @wheel.prevent="onWheel"
+      />
       <button type="button" class="spot" :style="spot(CH_DOWN)" aria-label="Previous" title="CH ▼" @click="step(-1)" />
       <button type="button" class="spot" :style="spot(CH_UP)" aria-label="Next" title="CH ▲" @click="step(1)" />
-      <button type="button" class="spot" :style="spot(POWER)" :aria-pressed="on" aria-label="Power" title="Power"
-        @click="power" />
+      <button type="button" class="spot" :style="spot(POWER)" :aria-pressed="on" aria-label="Power" title="Power" @click="power" />
     </div>
 
     <div class="remote" aria-label="Remote control">

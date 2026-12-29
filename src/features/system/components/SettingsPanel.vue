@@ -40,22 +40,33 @@ function replayBoot() {
     <li v-for="t in TOGGLES" :key="t.key">
       <span class="nf ticon">{{ t.icon }}</span>
       <span class="tlabel">{{ t.label }}</span>
-      <button type="button" class="switch" :class="{ on: settings[t.key].value }"
-        :aria-pressed="settings[t.key].value" @click="flip(t.key)">
+      <button
+        type="button"
+        class="switch"
+        :class="{ on: settings[t.key].value }"
+        :aria-pressed="settings[t.key].value"
+        @click="flip(t.key)"
+      >
         <span>{{ settings[t.key].value ? 'ON' : 'OFF' }}</span>
       </button>
     </li>
     <li>
       <span class="nf ticon">{{ nf.vol }}</span>
       <label class="tlabel" for="vol">Volume</label>
-      <input id="vol" v-model.number="settings.volume.value" type="range" min="0" max="1" step="0.1"
-        @change="sfx.move()" />
+      <input id="vol" v-model.number="settings.volume.value" type="range" min="0" max="1" step="0.1" @change="sfx.move()" />
     </li>
   </ul>
   <h3 class="pixel discs-title">THEMES</h3>
   <div class="discs">
-    <button v-for="(t, id) in themes" :key="id" type="button" class="disc"
-      :class="{ on: theme === id, locked: !discs.includes(id) }" :aria-pressed="theme === id" @click="insertDisc(id)">
+    <button
+      v-for="(t, id) in themes"
+      :key="id"
+      type="button"
+      class="disc"
+      :class="{ on: theme === id, locked: !discs.includes(id) }"
+      :aria-pressed="theme === id"
+      @click="insertDisc(id)"
+    >
       <span class="cd" :style="{ '--a': t.disc[0], '--b': t.disc[1] }" aria-hidden="true" />
       <span class="dname">{{ discs.includes(id) ? t.name : '???' }}</span>
     </button>

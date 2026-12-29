@@ -40,8 +40,8 @@ const items = computed(() => [
     icon: nf.cassette,
     color: 'var(--orange)',
     to: '/music',
-    desc: 'LUCKY-MAN walkman with what I am listening to on Last.fm.',
-    meta: 'live scrobbles',
+    desc: 'LUCKY-MAN walkman with what I am listening to.',
+    meta: 'live listens',
   },
   {
     id: 'video',
@@ -73,10 +73,20 @@ function click(i: number) {
 <template>
   <div class="menu">
     <nav class="list" aria-label="Main menu">
-      <button v-for="(item, i) in items" :key="item.id" type="button" class="item"
-        :class="{ on: i === nav.index.value }" :style="{ '--c': item.color }" @pointerenter="nav.hover(i)"
-        @focus="nav.hover(i)" @click="click(i)">
-        <span class="orb"><span class="nf">{{ item.icon }}</span></span>
+      <button
+        v-for="(item, i) in items"
+        :key="item.id"
+        type="button"
+        class="item"
+        :class="{ on: i === nav.index.value }"
+        :style="{ '--c': item.color }"
+        @pointerenter="nav.hover(i)"
+        @focus="nav.hover(i)"
+        @click="click(i)"
+      >
+        <span class="orb"
+          ><span class="nf">{{ item.icon }}</span></span
+        >
         <span class="text">
           <span class="title pixel">{{ item.title }}</span>
           <span class="meta">{{ item.meta }}</span>
@@ -87,8 +97,9 @@ function click(i: number) {
     <aside class="side">
       <ProfileCard />
       <Transition name="desc" mode="out-in">
-        <p :key="active.id" class="desc" :style="{ '--c': active.color }"><span class="nf">{{ active.icon }}</span>
-          {{ active.desc }}</p>
+        <p :key="active.id" class="desc" :style="{ '--c': active.color }">
+          <span class="nf">{{ active.icon }}</span> {{ active.desc }}
+        </p>
       </Transition>
     </aside>
   </div>

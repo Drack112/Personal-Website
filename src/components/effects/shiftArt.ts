@@ -18,7 +18,12 @@ function bats(): ShiftPainter {
   const sheet = image(bat)
   const W = 40
   const H = 29
-  const flock = Array.from({ length: 64 }, (_, i) => ({ y: ((i >> 1) + Math.random()) / 32, dx: (i % 2 ? 1 : -1) * rand(-14, 78), beat: rand(0, 4), front: i % 2 }))
+  const flock = Array.from({ length: 64 }, (_, i) => ({
+    y: ((i >> 1) + Math.random()) / 32,
+    dx: (i % 2 ? 1 : -1) * rand(-14, 78),
+    beat: rand(0, 4),
+    front: i % 2,
+  }))
   const wobble = Array.from({ length: 64 }, () => rand(-12, 12))
   return (g, w, h, t) => {
     const pad = 110

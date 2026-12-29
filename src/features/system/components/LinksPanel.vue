@@ -15,8 +15,7 @@ defineProps<{
       <span class="nf link-icon">{{ nf.github }}</span>
       <span class="link-name pixel">GITHUB</span>
       <span class="link-handle">@{{ profile.handle }}</span>
-      <span class="link-meta">{{ user?.public_repos ?? '··' }} repos · {{ user?.followers ?? '··' }}
-        followers</span>
+      <span class="link-meta">{{ user?.public_repos ?? '··' }} repos · {{ user?.followers ?? '··' }} followers</span>
       <span class="link-go">OPEN ▸</span>
     </a>
     <a class="link in" :href="profile.links.linkedin" target="_blank" rel="noopener" @click="sfx.select()">
@@ -46,7 +45,11 @@ defineProps<{
   text-align: center;
   text-decoration: none;
   color: var(--cream);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--green-hi) 22%, transparent), color-mix(in srgb, var(--ink) 90%, transparent));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--green-hi) 22%, transparent),
+    color-mix(in srgb, var(--ink) 90%, transparent)
+  );
   box-shadow:
     0 0 0 3px var(--ink),
     inset 3px 3px 0 var(--green-hi),

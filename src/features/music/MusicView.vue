@@ -1,30 +1,26 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import RetroWindow from '@/components/ui/RetroWindow.vue'
-import { useLastfm } from '@/composables/useLastfm'
+import { useKeys } from '@/composables/useKeys'
+import { useListens } from '@/composables/useListens'
 import { sfx } from '@/composables/useSound'
 import { nf } from '@/data/icons'
-import { profile } from '@/data/profile'
 
 import Walkman from './components/Walkman.vue'
 
 const router = useRouter()
-const lastfm = useLastfm()
+const listens = useListens()
 
-const max = computed(() => Math.max(1, ...lastfm.topArtists.value.map((a) => a.playcount)))
+const max = computed(() => Math.max(1, ...listens.topArtists.value.map((a) => a.playcount)))
 
-function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape' || e.key === 'Backspace') {
-    e.preventDefault()
-    sfx.back()
-    router.push('/menu')
-  }
-}
-
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+useKeys((e) => {
+  if (e.key !== 'Escape' && e.key !== 'Backspace') return
+  sfx.back()
+  router.push('/menu')
+  return true
+})
 </script>
 
 <template>
@@ -33,24 +29,22 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
     <div class="panels">
       <RetroWindow title="TOP ARTISTS · 7 DAYS" :icon="nf.music" accent="var(--orange)">
-        <ol v-if="lastfm.topArtists.value.length" class="top">
-          <li v-for="(a, i) in lastfm.topArtists.value" :key="a.name">
+        <ol v-if="listens.topArtists.value.length" class="top">
+          <li v-for="(a, i) in listens.topArtists.value" :key="a.name">
             <span class="rank pixel">{{ i + 1 }}</span>
             <a :href="a.url" target="_blank" rel="noopener" class="artist">{{ a.name }}</a>
             <span class="bar"><i :style="{ width: `${(a.playcount / max) * 100}%` }" /></span>
             <span class="plays">{{ a.playcount }}</span>
           </li>
         </ol>
-        <p v-else-if="lastfm.status.value === 'offline'" class="muted">
-          Last.fm is offline here.
-        </p>
+        <p v-else-if="listens.status.value === 'offline'" class="muted">ListenBrainz is offline here.</p>
         <p v-else class="muted blink">rewinding tape...</p>
       </RetroWindow>
 
-      <RetroWindow title="SCROBBLES" :icon="nf.lastfm" accent="var(--gold)">
-        <p class="big pixel">{{ lastfm.scrobbles.value?.toLocaleString('en-US') ?? '····' }}</p>
-        <p class="muted">tracks scrobbled on Last.fm</p>
-        <a :href="profile.links.lastfm" target="_blank" rel="noopener">last.fm/user/{{ profile.handle }} ▸</a>
+      <RetroWindow title="LISTENS" :icon="nf.cassette" accent="var(--gold)">
+        <p class="big pixel">{{ listens.total.value?.toLocaleString('en-US') ?? '····' }}</p>
+        <p class="muted">tracks played, kept by ListenBrainz</p>
+        <a :href="listens.page.value" target="_blank" rel="noopener">{{ listens.user.value || 'listenbrainz.org' }} ▸</a>
       </RetroWindow>
     </div>
   </div>

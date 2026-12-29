@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { useKeys } from '@/composables/useKeys'
 import { sfx } from '@/composables/useSound'
 import { setTheme } from '@/composables/useTheme'
-import { overlayOpen } from '@/composables/useUi'
 import { nf } from '@/data/icons'
 
 import CategoryNav from './components/CategoryNav.vue'
@@ -18,7 +18,12 @@ const router = useRouter()
 const categories = useVideoCatalog()
 
 const crt = ref<InstanceType<typeof CrtTv>>()
-const catIndex = computed(() => Math.max(0, categories.value.findIndex((c) => c.id === (route.params.cat || theater.category.value?.id))))
+const catIndex = computed(() =>
+  Math.max(
+    0,
+    categories.value.findIndex((c) => c.id === (route.params.cat || theater.category.value?.id)),
+  ),
+)
 const category = computed(() => categories.value[catIndex.value]!)
 const itemIndex = ref(theater.category.value?.id === category.value.id ? Math.max(0, theater.index.value) : 0)
 const current = computed(() => category.value.items[itemIndex.value] ?? category.value.items[0]!)
@@ -31,7 +36,10 @@ watch([current, playing], ([item, isPlaying]) => {
 watch(theater.index, (i) => {
   if (i >= 0 && theater.category.value?.id === category.value.id) itemIndex.value = i
 })
-watch(() => route.query.play, () => nextTick(autoplay))
+watch(
+  () => route.query.play,
+  () => nextTick(autoplay),
+)
 
 function setCategory(i: number) {
   const next = categories.value[(i + categories.value.length) % categories.value.length]!
@@ -49,9 +57,7 @@ function step(delta: number) {
   setItem(itemIndex.value + delta)
 }
 
-function onKey(e: KeyboardEvent) {
-  if (overlayOpen.value) return
-  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+useKeys((e) => {
   switch (e.key) {
     case 'Escape':
     case 'Backspace':
@@ -77,8 +83,8 @@ function onKey(e: KeyboardEvent) {
     default:
       return
   }
-  e.preventDefault()
-}
+  return true
+})
 
 function autoplay() {
   if (route.query.play !== '1') return
@@ -86,11 +92,7 @@ function autoplay() {
   router.replace({ query: {} })
 }
 
-onMounted(() => {
-  window.addEventListener('keydown', onKey)
-  autoplay()
-})
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+onMounted(autoplay)
 </script>
 
 <template>
@@ -100,8 +102,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <header class="now">
       <h2 class="pixel">{{ category.title }}</h2>
       <span class="sub">{{ category.subtitle }}</span>
-      <a v-if="category.link" class="pl" :href="category.link" target="_blank" rel="noopener">{{ category.linkLabel
-      }} <span class="nf">{{ nf.external }}</span></a>
+      <a v-if="category.link" class="pl" :href="category.link" target="_blank" rel="noopener"
+        >{{ category.linkLabel }} <span class="nf">{{ nf.external }}</span></a
+      >
     </header>
 
     <div class="layout">
@@ -113,8 +116,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </div>
 
     <p class="credit">
-      <template v-if="category.via">▶ {{ category.via.text }} <a :href="category.via.url" target="_blank"
-          rel="noopener">{{ category.via.name }}</a> on YouTube · </template>
+      <template v-if="category.via"
+        >▶ {{ category.via.text }} <a :href="category.via.url" target="_blank" rel="noopener">{{ category.via.name }}</a> on YouTube ·
+      </template>
       full credits under the <b class="bang">!</b> button
     </p>
   </div>

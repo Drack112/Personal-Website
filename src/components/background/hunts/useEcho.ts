@@ -3,7 +3,7 @@ import { onBeforeUnmount, ref } from 'vue'
 import { reveal } from '@/composables/useSecrets'
 import { sfx } from '@/composables/useSound'
 
-import { playNote } from '../instrument'
+import { playNote } from '@/lib/instrument'
 
 export const PIPES = 4
 const NOTES = [64, 67, 71, 76]

@@ -9,8 +9,7 @@ const urls = import.meta.glob('@/assets/sfx/*.mp3', {
   import: 'default',
 }) as Record<string, string>
 
-const load = (name: string, preload = true) =>
-  new Howl({ src: [urls[`/src/assets/sfx/${name}.mp3`]!], preload })
+const load = (name: string, preload = true) => new Howl({ src: [urls[`/src/assets/sfx/${name}.mp3`]!], preload })
 
 const s = {
   move: load('move'),

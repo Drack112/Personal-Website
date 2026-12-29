@@ -2,13 +2,14 @@ import { computed, ref } from 'vue'
 
 import { api } from '@/lib/api'
 
-import type { RecentTracks, TopArtist, TopArtists, Track, TrackLength } from '../../shared/api'
+import type { RecentTracks, TopArtist, TopArtists, Track } from '../../shared/api'
 
 export type { Track }
 
 const tracks = ref<Track[]>([])
 const topArtists = ref<TopArtist[]>([])
-const scrobbles = ref<number | null>(null)
+const total = ref<number | null>(null)
+const user = ref('')
 const position = ref({ elapsed: 0, length: 0, at: Date.now() })
 const status = ref<'idle' | 'loading' | 'ready' | 'offline'>('idle')
 
@@ -16,34 +17,16 @@ let lastTop = 0
 let timer: number | undefined
 let users = 0
 
-async function trackLength(t?: Track): Promise<number> {
-  if (!t) return 0
-  try {
-    const { seconds } = await api<TrackLength>('lastfm/track-length', { artist: t.artist, track: t.name })
-    return seconds
-  } catch {
-    return 0
-  }
-}
-
-async function estimatePosition(list: Track[]) {
-  const now = list[0]
-
+function estimatePosition(list: Track[]) {
+  const [now, prev] = list
   if (!now) return { elapsed: 0, length: 0 }
-  if (!now.nowPlaying) {
-    const length = await trackLength(now)
-    return { elapsed: length, length }
-  }
+  const length = now.seconds
+  if (!now.nowPlaying) return { elapsed: length, length }
 
-  const prev = list[1]
-  const [length, prevLength] = await Promise.all([
-    trackLength(now),
-    trackLength(prev),
-  ])
-
+  // it most likely began when the one before it ended
   let elapsed = 0
-  if (prev?.uts && prevLength) {
-    const guess = Date.now() / 1000 - (prev.uts + prevLength)
+  if (prev?.uts && prev.seconds) {
+    const guess = Date.now() / 1000 - (prev.uts + prev.seconds)
     if (guess >= 0 && guess <= (length || 600) + 30) elapsed = guess
   }
 
@@ -55,21 +38,19 @@ async function refresh() {
   if (status.value === 'idle') status.value = 'loading'
 
   try {
-    const recent = await api<RecentTracks>('lastfm/recent')
+    const recent = await api<RecentTracks>('listens/recent')
     const list = recent.tracks
 
-    const changed =
-      list[0]?.name !== tracks.value[0]?.name ||
-      list[0]?.nowPlaying !== tracks.value[0]?.nowPlaying
+    const changed = list[0]?.name !== tracks.value[0]?.name || list[0]?.nowPlaying !== tracks.value[0]?.nowPlaying
 
     tracks.value = list
-    scrobbles.value = recent.total
+    total.value = recent.total
+    user.value = recent.user
 
-    if (changed)
-      position.value = { ...(await estimatePosition(list)), at: Date.now() }
+    if (changed) position.value = { ...estimatePosition(list), at: Date.now() }
 
     if (Date.now() - lastTop > 10 * 60 * 1000) {
-      topArtists.value = (await api<TopArtists>('lastfm/top-artists')).artists
+      topArtists.value = (await api<TopArtists>('listens/top-artists')).artists
       lastTop = Date.now()
     }
     status.value = 'ready'
@@ -78,11 +59,13 @@ async function refresh() {
   }
 }
 
-export function useLastfm() {
+export function useListens() {
   return {
     tracks,
     topArtists,
-    scrobbles,
+    total,
+    user,
+    page: computed(() => (user.value ? `https://listenbrainz.org/user/${encodeURIComponent(user.value)}/` : 'https://listenbrainz.org')),
     position,
     status,
     current: computed(() => tracks.value[0] ?? null),

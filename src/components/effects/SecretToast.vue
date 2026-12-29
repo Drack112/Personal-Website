@@ -6,8 +6,14 @@ import { themes } from '@/data/themes'
 <template>
   <div class="spot" role="status">
     <Transition name="toast">
-      <RouterLink v-if="fresh" :key="fresh.id" class="toast" to="/memory-card/secrets" :style="{ '--c': themes[fresh.theme].disc[1] }"
-        @click="fresh = null">
+      <RouterLink
+        v-if="fresh"
+        :key="fresh.id"
+        class="toast"
+        to="/memory-card/secrets"
+        :style="{ '--c': themes[fresh.theme].disc[1] }"
+        @click="fresh = null"
+      >
         <span class="nf">{{ fresh.glyph }}</span>
         <span class="text">
           <span class="sub">new save on memory card 3 · running</span>

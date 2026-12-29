@@ -1,4 +1,4 @@
-:root[data-theme="mizer"] {
+:root[data-theme='mizer'] {
   --ink: #0b0509;
   --night: #0e060b;
   --dusk: #1c0914;
@@ -21,7 +21,7 @@
   --term-panel: #22080f;
 
   --frame: inset 0 0 0 1px var(--ink);
-  --frame-corners: url("../../assets/vampire/frame.png");
+  --frame-corners: url('../../assets/vampire/frame.png');
   --frame-outset: 8px;
   --frame-gap: 1.7rem;
   --win-blur: none;

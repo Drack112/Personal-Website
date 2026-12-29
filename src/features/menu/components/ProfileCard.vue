@@ -16,13 +16,17 @@ const { user } = useGithub()
       <div>
         <p class="name pixel">{{ profile.handle }}</p>
         <p class="real">{{ profile.name }}</p>
-        <p class="loc"><span class="nf">{{ nf.map }}</span> {{ profile.location }}</p>
+        <p class="loc">
+          <span class="nf">{{ nf.map }}</span> {{ profile.location }}
+        </p>
       </div>
     </div>
     <p class="headline">{{ profile.headline }} <span class="dim">|</span> {{ profile.focus.join(' · ') }}</p>
     <p class="spec">{{ profile.specialties }}</p>
     <div class="domains">
-      <span v-for="d in profile.domains" :key="d.name" class="chip"><span class="nf">{{ d.icon }}</span> {{ d.name }}</span>
+      <span v-for="d in profile.domains" :key="d.name" class="chip"
+        ><span class="nf">{{ d.icon }}</span> {{ d.name }}</span
+      >
     </div>
   </div>
 </template>

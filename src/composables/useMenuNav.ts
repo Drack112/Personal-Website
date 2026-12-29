@@ -1,7 +1,7 @@
-import { onBeforeUnmount, onMounted, ref, toValue, type MaybeRefOrGetter } from 'vue'
+import { ref, toValue, type MaybeRefOrGetter } from 'vue'
 
+import { useKeys } from '@/composables/useKeys'
 import { sfx } from '@/composables/useSound'
-import { overlayOpen } from '@/composables/useUi'
 
 interface Options {
   count: MaybeRefOrGetter<number>
@@ -24,27 +24,32 @@ export function useMenuNav(opts: Options) {
     }
   }
 
-  function onKey(e: KeyboardEvent) {
-    if (overlayOpen.value || (opts.enabled && !opts.enabled())) return
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+  /** the arrows take over from whatever had the focus, so Enter opens the selected item */
+  function steer(delta: number) {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    move(delta)
+  }
+
+  useKeys((e) => {
+    if (opts.enabled && !opts.enabled()) return
     const cols = toValue(opts.columns ?? 1)
     switch (e.key) {
       case 'ArrowDown':
       case 's':
-        move(cols)
+        steer(cols)
         break
       case 'ArrowUp':
       case 'w':
-        move(-cols)
+        steer(-cols)
         break
       case 'ArrowRight':
       case 'd':
-        if (cols > 1) move(1)
+        if (cols > 1) steer(1)
         else return
         break
       case 'ArrowLeft':
       case 'a':
-        if (cols > 1) move(-1)
+        if (cols > 1) steer(-1)
         else return
         break
       case 'Enter':
@@ -61,11 +66,8 @@ export function useMenuNav(opts: Options) {
       default:
         return
     }
-    e.preventDefault()
-  }
-
-  onMounted(() => window.addEventListener('keydown', onKey))
-  onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+    return true
+  })
 
   return {
     index,

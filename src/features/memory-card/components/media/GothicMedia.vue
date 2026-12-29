@@ -19,7 +19,13 @@ const PETALS = [0, 45, 90, 135, 180, 225, 270, 315]
   <svg v-else-if="kind === 'disc'" viewBox="0 0 64 64" aria-hidden="true">
     <circle class="stone" cx="32" cy="32" r="30" />
     <g class="spin">
-      <path v-for="(a, i) in PETALS" :key="a" :class="i % 2 ? 'plum' : 'glass'" d="M32 18c-7-5-6-12 0-13.500c6 1.500 7 8.500 0 13.500z" :transform="`rotate(${a} 32 32)`" />
+      <path
+        v-for="(a, i) in PETALS"
+        :key="a"
+        :class="i % 2 ? 'plum' : 'glass'"
+        d="M32 18c-7-5-6-12 0-13.500c6 1.500 7 8.500 0 13.500z"
+        :transform="`rotate(${a} 32 32)`"
+      />
     </g>
     <circle class="velvet" cx="32" cy="32" r="15" />
     <circle class="trim" cx="32" cy="32" r="15" />

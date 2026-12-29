@@ -13,8 +13,7 @@ export interface AsciiArt {
 
 export const ASPECT = 0.55
 
-const CHARSET =
-  "`.-':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@"
+const CHARSET = "`.-':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@"
 let ramp: { d: number; ch: string }[] | null = null
 
 function glyphRamp(count = 48) {
@@ -40,9 +39,7 @@ function glyphRamp(count = 48) {
   const picks: { d: number; ch: string }[] = []
   for (let k = 0; k < count; k++) {
     const target = k / (count - 1)
-    const best = norm.reduce((a, b) =>
-      Math.abs(b.d - target) < Math.abs(a.d - target) ? b : a,
-    )
+    const best = norm.reduce((a, b) => (Math.abs(b.d - target) < Math.abs(a.d - target) ? b : a))
     if (picks.at(-1)?.ch !== best.ch) picks.push(best)
   }
   ramp = picks
@@ -52,8 +49,7 @@ function glyphRamp(count = 48) {
 function nearestGlyph(target: number) {
   const r = glyphRamp()
   let best = r[0]!
-  for (const g of r)
-    if (Math.abs(g.d - target) < Math.abs(best.d - target)) best = g
+  for (const g of r) if (Math.abs(g.d - target) < Math.abs(best.d - target)) best = g
   return best.ch
 }
 
@@ -64,12 +60,7 @@ function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
   if (mx === mn) return [0, 0, l]
   const d = mx - mn
   const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn)
-  const h =
-    mx === r
-      ? (g - b) / d + (g < b ? 6 : 0)
-      : mx === g
-        ? (b - r) / d + 2
-        : (r - g) / d + 4
+  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
   return [h / 6, s, l]
 }
 
@@ -92,18 +83,13 @@ const hex = (v: number) =>
     .toString(16)
     .padStart(2, '0')
 
-export async function imageToAscii(
-  src: string,
-  cols = 110,
-  fixedLines?: number,
-): Promise<AsciiArt> {
+export async function imageToAscii(src: string, cols = 110, fixedLines?: number): Promise<AsciiArt> {
   const img = new Image()
   img.src = src
   await img.decode()
   const iw = img.naturalWidth
   const ih = img.naturalHeight
-  const lines =
-    fixedLines ?? Math.max(1, Math.round((ih / iw) * cols * ASPECT))
+  const lines = fixedLines ?? Math.max(1, Math.round((ih / iw) * cols * ASPECT))
   const want = cols / (lines / ASPECT)
   let sw = iw
   let sh = ih
@@ -157,26 +143,13 @@ export async function imageToAscii(
       const u = Math.abs(((x + 0.5) / cols) * 2 - 1)
       const v = Math.abs(((y + 0.5) / lines) * 2 - 1)
       const p = fixedLines ? 14 : 6
-      const d =
-        Math.pow(u ** p + v ** p, 1 / p) +
-        (Math.random() - 0.5) * (fixedLines ? 0.03 : 0.07)
+      const d = Math.pow(u ** p + v ** p, 1 / p) + (Math.random() - 0.5) * (fixedLines ? 0.03 : 0.07)
       if (d >= 1) continue
-      const fade = Math.min(
-        1,
-        Math.max(0.3, (1 - d) / (fixedLines ? 0.05 : 0.12)),
-      )
+      const fade = Math.min(1, Math.max(0.3, (1 - d) / (fixedLines ? 0.05 : 0.12)))
       const i = y * cols + x
       const l = lum[i]!
-      const [h, s] = rgbToHsl(
-        px[i * 4]! / 255,
-        px[i * 4 + 1]! / 255,
-        px[i * 4 + 2]! / 255,
-      )
-      const [r, g, b] = hslToRgb(
-        h,
-        Math.min(1, s * 1.6 + 0.1),
-        0.45 + 0.45 * l,
-      )
+      const [h, s] = rgbToHsl(px[i * 4]! / 255, px[i * 4 + 1]! / 255, px[i * 4 + 2]! / 255)
+      const [r, g, b] = hslToRgb(h, Math.min(1, s * 1.6 + 0.1), 0.45 + 0.45 * l)
       const bg = [13, 26, 26]
       const color = `#${hex(r * 255 * fade + bg[0]! * (1 - fade))}${hex(g * 255 * fade + bg[1]! * (1 - fade))}${hex(b * 255 * fade + bg[2]! * (1 - fade))}`
       cells.push({ x, y, ch: nearestGlyph(0.08 + 0.92 * l), color })

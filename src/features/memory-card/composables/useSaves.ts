@@ -6,7 +6,7 @@ import { fallbackIcon, languageIcon } from '@/data/icons'
 import { experience, featuredRepos } from '@/data/profile'
 import { secrets } from '@/data/secrets'
 import { themes } from '@/data/themes'
-import { isOn } from '@/features/secrets/perks'
+import { isOn } from '@/composables/usePerks'
 
 import { kb, months, stamp, ym, type Media, type Save, type Slot } from '../saves'
 
@@ -64,7 +64,17 @@ export function useSaves(slot: MaybeRefOrGetter<Slot>) {
       const at = found.value[secret.id]
       const media = CAREER_MEDIA[index % CAREER_MEDIA.length]
       if (!at) return { id: secret.id, label: '???', glyph: '?', color: 'var(--muted)', media, date: '???', size: '???', locked: true }
-      return { id: secret.id, label: secret.label, glyph: secret.glyph, color: themes[secret.theme].disc[1], media, date: stamp(at), size: '1 KB', badge: isOn(secret) ? 'ON' : undefined, secret }
+      return {
+        id: secret.id,
+        label: secret.label,
+        glyph: secret.glyph,
+        color: themes[secret.theme].disc[1],
+        media,
+        date: stamp(at),
+        size: '1 KB',
+        badge: isOn(secret) ? 'ON' : undefined,
+        secret,
+      }
     }),
   )
 
@@ -76,8 +86,8 @@ export function useSaves(slot: MaybeRefOrGetter<Slot>) {
     toValue(slot) === 'secrets'
       ? `${secrets.length - count.value} missing`
       : toValue(slot) === 'github'
-      ? `${kb(repos.value.reduce((total, repo) => total + repo.size, 0))} used`
-      : `${months(experience[experience.length - 1]?.start ?? '', null)} of saves`,
+        ? `${kb(repos.value.reduce((total, repo) => total + repo.size, 0))} used`
+        : `${months(experience[experience.length - 1]?.start ?? '', null)} of saves`,
   )
 
   return { saves, count, used }

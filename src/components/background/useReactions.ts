@@ -28,7 +28,8 @@ export function useReactions(room: Ref<HTMLElement | undefined>, walker: () => S
   let hurryTimer = 0
   let sleepTimer = 0
 
-  const clocks = () => (room.value?.getAnimations({ subtree: true }) ?? []).filter((a) => (a as CSSAnimation).animationName?.startsWith('room-'))
+  const clocks = () =>
+    (room.value?.getAnimations({ subtree: true }) ?? []).filter((a) => (a as CSSAnimation).animationName?.startsWith('room-'))
 
   function act() {
     const { acts } = walker()

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import RetroWindow from '@/components/ui/RetroWindow.vue'
 import { useGithub } from '@/composables/useGithub'
+import { useKeys } from '@/composables/useKeys'
 import { sfx } from '@/composables/useSound'
 import { nf } from '@/data/icons'
 
@@ -33,25 +34,30 @@ function setTab(t: Tab) {
   router.replace(`/system/${t}`)
 }
 
-function onKey(e: KeyboardEvent) {
+useKeys((e) => {
   const i = Number(e.key) - 1
   if (i >= 0 && i < TABS.length) setTab(TABS[i]!.id)
   else if (e.key === 'Escape' || e.key === 'Backspace') {
     sfx.back()
     router.push('/menu')
   } else return
-  e.preventDefault()
-}
-
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+  return true
+})
 </script>
 
 <template>
   <div class="sys">
     <nav class="tabs" role="tablist">
-      <button v-for="(t, i) in TABS" :key="t.id" type="button" role="tab" class="tab" :class="{ on: tab === t.id }"
-        :aria-selected="tab === t.id" @click="setTab(t.id)">
+      <button
+        v-for="(t, i) in TABS"
+        :key="t.id"
+        type="button"
+        role="tab"
+        class="tab"
+        :class="{ on: tab === t.id }"
+        :aria-selected="tab === t.id"
+        @click="setTab(t.id)"
+      >
         <span class="nf">{{ t.icon }}</span> <span class="pixel">{{ t.label }}</span> <kbd>{{ i + 1 }}</kbd>
       </button>
     </nav>
@@ -60,8 +66,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <ProfilePanel :user="user" :repos="repos" />
     </RetroWindow>
 
-    <RetroWindow v-else-if="tab === 'stack'" key="stack" title="drack112@portfolio: ~" :icon="nf.tux"
-      accent="var(--orange)">
+    <RetroWindow v-else-if="tab === 'stack'" key="stack" title="drack112@portfolio: ~" :icon="nf.tux" accent="var(--orange)">
       <StackTerminal />
     </RetroWindow>
 

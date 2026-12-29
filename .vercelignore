@@ -2,3 +2,6 @@
 *.local
 node_modules
 dist
+assets-src
+tools
+.claude

@@ -111,7 +111,12 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 }
 
 .mask {
-  background: repeating-linear-gradient(90deg, rgba(255, 0, 0, 0.035) 0 1px, rgba(0, 255, 0, 0.035) 1px 2px, rgba(0, 0, 255, 0.035) 2px 3px);
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.035) 0 1px,
+    rgba(0, 255, 0, 0.035) 1px 2px,
+    rgba(0, 0, 255, 0.035) 2px 3px
+  );
   mix-blend-mode: screen;
 }
 

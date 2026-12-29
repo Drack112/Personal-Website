@@ -31,8 +31,7 @@ export async function findVideo(song: Song): Promise<string | null> {
   return id
 }
 
-export const youtubeSearchUrl = (song: Song) =>
-  `https://www.youtube.com/results?${new URLSearchParams({ search_query: query(song) })}`
+export const youtubeSearchUrl = (song: Song) => `https://www.youtube.com/results?${new URLSearchParams({ search_query: query(song) })}`
 
 export function addRequest(r: SongRequest) {
   requests.value = [r, ...requests.value.filter((x) => x.id !== r.id)].slice(0, 12)

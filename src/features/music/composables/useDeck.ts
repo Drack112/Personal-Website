@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useClock } from '@/composables/useClock'
-import { useLastfm, type Track } from '@/composables/useLastfm'
+import { useListens, type Track } from '@/composables/useListens'
 import { songKey, usePreview, type PreviewStatus } from '@/composables/usePreview'
 import { addRequest, findVideo, youtubeSearchUrl } from '@/composables/useRequests'
 import { sfx } from '@/composables/useSound'
@@ -32,7 +32,7 @@ const SHUTTLE_MS = 520
 const TAP_MS = 180
 
 export function useDeck() {
-  const lastfm = useLastfm()
+  const listens = useListens()
   const preview = usePreview()
   const router = useRouter()
   const now = useClock()
@@ -45,16 +45,16 @@ export function useDeck() {
   let tapTimer = 0
 
   const pv = preview.status
-  const tracks = computed(() => lastfm.tracks.value)
+  const tracks = computed(() => listens.tracks.value)
   const shown = computed<Track | null>(() => tracks.value[view.value] ?? null)
   const live = computed(() => view.value === 0 && Boolean(tracks.value[0]?.nowPlaying))
   const previewing = computed(() => Boolean(shown.value) && preview.key.value === songKey(shown.value!))
-  const offline = computed(() => lastfm.status.value === 'offline')
+  const offline = computed(() => listens.status.value === 'offline')
   const playingKey = computed(() => (pv.value === 'playing' ? preview.key.value : null))
 
-  const liveLength = computed(() => (view.value === 0 ? lastfm.position.value.length : 0))
+  const liveLength = computed(() => (view.value === 0 ? listens.position.value.length : 0))
   const liveElapsed = computed(() => {
-    const p = lastfm.position.value
+    const p = listens.position.value
     if (view.value !== 0) return 0
     if (!live.value) return p.elapsed
     const t = p.elapsed + (stopped.value ? 0 : Math.floor((now.value.getTime() - p.at) / 1000))
@@ -64,9 +64,7 @@ export function useDeck() {
   const length = computed(() => (previewing.value ? Math.round(preview.duration.value) : liveLength.value))
   const elapsed = computed(() => (previewing.value ? Math.floor(preview.time.value) : liveElapsed.value))
   const running = computed(() =>
-    previewing.value
-      ? pv.value === 'playing'
-      : live.value && !stopped.value && (!liveLength.value || liveElapsed.value < liveLength.value),
+    previewing.value ? pv.value === 'playing' : live.value && !stopped.value && (!liveLength.value || liveElapsed.value < liveLength.value),
   )
   const progress = computed(() => (length.value ? elapsed.value / length.value : view.value === 0 ? 0.35 : 0.5))
   const down = computed<Key | null>(() => tapped.value ?? (running.value ? 'play' : null))
@@ -156,9 +154,9 @@ export function useDeck() {
     void router.push('/video/requests?play=1')
   }
 
-  onMounted(lastfm.start)
+  onMounted(listens.start)
   onBeforeUnmount(() => {
-    lastfm.stop()
+    listens.stop()
     preview.stop()
     window.clearTimeout(tapTimer)
   })

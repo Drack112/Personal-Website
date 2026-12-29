@@ -2,7 +2,7 @@ import { onBeforeUnmount, ref } from 'vue'
 
 import { reveal } from '@/composables/useSecrets'
 
-import { playNote } from '../instrument'
+import { playNote } from '@/lib/instrument'
 
 const SILENCE_MS = 1000
 const PATIENCE_MS = 6000

@@ -1,5 +1,4 @@
-export const mmss = (s: number) =>
-  `${String(Math.floor(s / 60) % 100).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+export const mmss = (s: number) => `${String(Math.floor(s / 60) % 100).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 export function ago(uts: number | null) {
   if (!uts) return 'now'
