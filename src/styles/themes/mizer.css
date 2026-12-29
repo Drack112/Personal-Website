@@ -41,9 +41,11 @@
   --menu-shade: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 90%, transparent) 60%, transparent);
   --menu-idle: 0.82;
 
-  --orb-radius: 6px;
-  --orb-turn: 45deg;
-  --orb-scale: 0.8;
-  --orb-ring: 0 0 0 2px var(--gold), 0 0 0 4px var(--ink), 0 0 0 5px var(--orange-lo);
-  --orb-face: linear-gradient(135deg, #b01c38, #4a0a1b 50%, #2a0610 50%, #7d1129);
+  --orb-radius: 4px;
+  --orb-turn: 0deg;
+  --orb-scale: 0.92;
+  --orb-ring: 0 0 0 2px var(--ink);
+  --orb-face: #4a0a18;
+  --orb-icon: #e3bcbc;
+  --orb-glow: #a3142c;
 }

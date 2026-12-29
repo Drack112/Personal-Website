@@ -2,6 +2,7 @@ import alucardCape from '@/assets/vampire/alucard-cape.png'
 import alucardIdle from '@/assets/vampire/alucard-idle.png'
 import alucardRest from '@/assets/vampire/alucard-rest.png'
 import alucardWalk from '@/assets/vampire/alucard-walk.png'
+import bat from '@/assets/vampire/bat.png'
 import candelabra from '@/assets/vampire/candelabra.png'
 import chandelier from '@/assets/vampire/chandelier.png'
 import glass from '@/assets/vampire/glass.png'
@@ -33,6 +34,8 @@ export interface Act {
 
 /** measured in pixels of a 480x270 view; layers wider than that pan, so width sets the parallax */
 export interface Scene {
+  /** cross the room behind the front layer; `y` and `size` in view pixels and scale */
+  flock?: { strip: Strip; y: number; size: number; crossing: number; delay: number; back?: boolean }[]
   /** tiles half the size of the view, falling in front of everything */
   snow?: { src: string; seconds: number }[]
   layers: { src: string; width: number; glow?: string; parts: (Strip & { x: number; y: number })[] }[]
@@ -46,6 +49,7 @@ const walk = { src: alucardWalk, w: 61.4, h: 104, frames: 9, seconds: 1.35, axis
 const idle = { src: alucardIdle, w: 50.1, h: 104, frames: 17, seconds: 1.9, axis: 27 }
 const cape = { src: alucardCape, w: 72.6, h: 104, frames: 17, seconds: 1.9, axis: 50.9 }
 const rest = { src: alucardRest, w: 59.1, h: 68.1, frames: 2, seconds: 3, axis: 30.7 }
+const wings = { src: bat, w: 40, h: 29, frames: 4, seconds: 0.36 }
 const wheel = { src: chandelier, y: 0, w: 74, h: 87, frames: 24 }
 
 export const vampireHall: Scene = {
@@ -63,6 +67,12 @@ export const vampireHall: Scene = {
         { src: keys, x: 271, y: 192, w: 87, h: 19, frames: 12, seconds: 3 },
       ],
     },
+  ],
+  flock: [
+    { strip: wings, y: 92, size: 0.55, crossing: 17, delay: 0 },
+    { strip: wings, y: 106, size: 0.4, crossing: 17, delay: 0.9 },
+    { strip: wings, y: 70, size: 0.45, crossing: 23, delay: 9, back: true },
+    { strip: wings, y: 118, size: 0.32, crossing: 29, delay: 16 },
   ],
   secret: { x: 252, y: 95, w: 124, h: 140, hunt: 'echo' },
   walker: {

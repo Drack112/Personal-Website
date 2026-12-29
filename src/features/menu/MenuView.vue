@@ -155,7 +155,7 @@ function click(i: number) {
   rotate: var(--orb-turn);
   scale: var(--orb-scale);
   font-size: 1.6rem;
-  color: var(--c);
+  color: var(--orb-icon, var(--c));
   background: var(--orb-face);
   box-shadow: var(--orb-ring);
 }
@@ -167,7 +167,7 @@ function click(i: number) {
 .on .orb {
   box-shadow:
     var(--orb-ring),
-    0 0 26px var(--c);
+    0 0 26px var(--orb-glow, var(--c));
   animation: pulse 1.6s ease-in-out infinite;
 }
 

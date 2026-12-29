@@ -88,6 +88,10 @@ useHotspot((e) => {
 
 <template>
   <div ref="room" class="room" :class="{ held: now || waiting }" :style="{ '--lap': `${lap}s`, '--camera': `${id}-camera` }">
+    <i v-for="(f, i) in scene.flock" :key="`f${i}`" class="flyer" :class="{ back: f.back }"
+      :style="{ animationDuration: `${f.crossing}s`, animationDelay: `${-f.delay}s` }">
+      <i class="flap" :style="{ ...strip(f.strip, 0, f.y, W), width: pct(f.strip.w * f.size, W), height: pct(f.strip.h * f.size, H) }" />
+    </i>
     <div v-for="l in scene.layers" :key="l.src" class="layer" :style="{ width: pct(l.width, W), '--pan': pct(W - l.width, l.width) }">
       <i class="fill" :style="css(l.src)" />
       <i v-if="l.glow" class="fill glow" :style="css(l.glow)" />
@@ -143,6 +147,39 @@ useHotspot((e) => {
 .answer.knock {
   background: var(--gold);
   opacity: 0.35;
+}
+
+.flyer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: translateX(-12%);
+  animation: cross linear infinite;
+}
+
+.flyer.back {
+  animation-direction: reverse;
+}
+
+.flap {
+  position: absolute;
+  image-rendering: pixelated;
+  animation:
+    play var(--seconds) steps(var(--frames)) infinite,
+    flutter 1.7s ease-in-out infinite alternate;
+  /* black wings would vanish against the night */
+  filter: brightness(2.4);
+}
+
+.back .flap {
+  scale: -1 1;
+}
+
+/* everything but the wall stays in front of the flock */
+.flyer ~ .layer ~ .layer,
+.flyer ~ .strip,
+.flyer ~ .snore {
+  z-index: 2;
 }
 
 .snow {
@@ -214,6 +251,18 @@ useHotspot((e) => {
 
 .shade.lit {
   opacity: 0;
+}
+
+@keyframes cross {
+  to {
+    transform: translateX(112%);
+  }
+}
+
+@keyframes flutter {
+  to {
+    translate: 0 -90%;
+  }
 }
 
 @keyframes snowfall {

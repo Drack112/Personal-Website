@@ -65,7 +65,7 @@ const emit = defineEmits<{ close: [] }>()
     <section>
       <h3 class="pixel"><span class="nf">{{ nf.sparkle }}</span> GOTHIC PIXEL ART</h3>
       <p class="dim">
-        The Malice Mizer theme is built with <a href="https://xenophero.itch.io/gothic-rpg-furniture" target="_blank" rel="noopener">Gothic RPG
+        The Alucard theme is built with <a href="https://xenophero.itch.io/gothic-rpg-furniture" target="_blank" rel="noopener">Gothic RPG
           Furniture</a> by @Xenophero on Itch.io and the
         <a href="https://karnationkarnage.itch.io/ultimate-gothic-item-pack" target="_blank" rel="noopener">Gothic Pixel Art Item Pack</a> by
         Karnation Karnage, with recolours and animations made for this site.

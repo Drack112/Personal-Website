@@ -18,7 +18,6 @@ import eye from "@/assets/vampire/icons/eye.png";
 import feather from "@/assets/vampire/icons/feather.png";
 import rose from "@/assets/vampire/icons/rose.png";
 import ruby from "@/assets/vampire/icons/ruby.png";
-import vampire from "@/assets/vampire/icons/vampire.png";
 
 import { copperNine } from "./copperNine";
 import { vampireHall, type Scene } from "./vampireHall";
@@ -79,11 +78,11 @@ export const themes: Record<Theme, ThemeSpec> = {
     disc: ["#478f62", "#fef274"],
   },
   mizer: {
-    name: "GOTHIC",
+    name: "ALUCARD",
     noise: [1.2, 0.62, 0.74],
     shift: "bats",
     scene: vampireHall,
-    pad: { "△": eye, "○": vampire, "✕": rose, "□": candle },
+    pad: { "△": eye, "○": crucifix, "✕": rose, "□": candle },
     badge: rose,
     shapes: [
       { svg: img(rose), size: [26, 46] },
