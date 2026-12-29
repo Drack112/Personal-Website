@@ -17,7 +17,12 @@ const found = new Map<string, string | null>()
 
 const query = (s: Song) => `${s.artist.replace(/\(.*?\)|\[.*?\]/g, '').trim()} ${s.name}`
 
-export async function findVideo(song: Song): Promise<string | null> {
+const YOUTUBE = /^https?:\/\/(?:youtu\.be\/|(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})(?![\w-])/
+
+export async function findVideo(song: Song & { url?: string }): Promise<string | null> {
+  // played on YouTube: the listen already says which video it was
+  const own = song.url?.match(YOUTUBE)?.[1]
+  if (own) return own
   const k = songKey(song)
   if (found.has(k)) return found.get(k)!
   const q = query(song)

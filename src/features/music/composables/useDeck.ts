@@ -9,6 +9,7 @@ import { sfx } from '@/composables/useSound'
 
 import type { Key } from '../art/walkmanArt'
 import { ago } from '../format'
+import { songVideo } from './useSongVideo'
 
 const PREVIEW_STATUS: Record<PreviewStatus, string> = {
   idle: '',
@@ -40,6 +41,7 @@ export function useDeck() {
   const view = ref(0)
   const stopped = ref(false)
   const sending = ref(false)
+  const looking = ref(false)
   const tapped = ref<Key | null>(null)
   const shuttle = ref(0)
   let tapTimer = 0
@@ -49,8 +51,9 @@ export function useDeck() {
   const shown = computed<Track | null>(() => tracks.value[view.value] ?? null)
   const live = computed(() => view.value === 0 && Boolean(tracks.value[0]?.nowPlaying))
   const previewing = computed(() => Boolean(shown.value) && preview.key.value === songKey(shown.value!))
+  const onVideo = computed(() => Boolean(shown.value) && songVideo.song.value === songKey(shown.value!))
   const offline = computed(() => listens.status.value === 'offline')
-  const playingKey = computed(() => (pv.value === 'playing' ? preview.key.value : null))
+  const playingKey = computed(() => (pv.value === 'playing' ? preview.key.value : songVideo.playing.value ? songVideo.song.value : null))
 
   const liveLength = computed(() => (view.value === 0 ? listens.position.value.length : 0))
   const liveElapsed = computed(() => {
@@ -61,10 +64,18 @@ export function useDeck() {
     return p.length ? Math.min(t, p.length) : t
   })
 
-  const length = computed(() => (previewing.value ? Math.round(preview.duration.value) : liveLength.value))
-  const elapsed = computed(() => (previewing.value ? Math.floor(preview.time.value) : liveElapsed.value))
+  const length = computed(() =>
+    onVideo.value ? songVideo.duration.value : previewing.value ? Math.round(preview.duration.value) : liveLength.value,
+  )
+  const elapsed = computed(() =>
+    onVideo.value ? Math.floor(songVideo.time.value ?? 0) : previewing.value ? Math.floor(preview.time.value) : liveElapsed.value,
+  )
   const running = computed(() =>
-    previewing.value ? pv.value === 'playing' : live.value && !stopped.value && (!liveLength.value || liveElapsed.value < liveLength.value),
+    onVideo.value
+      ? songVideo.playing.value
+      : previewing.value
+        ? pv.value === 'playing'
+        : live.value && !stopped.value && (!liveLength.value || liveElapsed.value < liveLength.value),
   )
   const progress = computed(() => (length.value ? elapsed.value / length.value : view.value === 0 ? 0.35 : 0.5))
   const down = computed<Key | null>(() => tapped.value ?? (running.value ? 'play' : null))
@@ -72,6 +83,8 @@ export function useDeck() {
   const status = computed(() => {
     if (!shown.value) return 'BLANK TAPE'
     if (sending.value) return 'SENDING TO THE TV'
+    if (onVideo.value) return songVideo.playing.value ? 'PLAYING ON THE MINI PLAYER' : 'VIDEO PAUSED'
+    if (looking.value) return 'LOOKING FOR A VIDEO'
     if (previewing.value) return PREVIEW_STATUS[pv.value]
     if (view.value > 0) return `TRACK ${String(view.value + 1).padStart(2, '0')} · ${ago(shown.value.uts)} AGO`
     if (live.value) return stopped.value ? 'PAUSED' : 'NOW PLAYING'
@@ -82,6 +95,8 @@ export function useDeck() {
     if (shuttle.value) return shuttle.value < 0 ? 'REW <<' : 'FF >>'
     if (!shown.value) return offline.value ? 'NO TAPE' : 'LOADING'
     if (sending.value) return 'TO TV'
+    if (onVideo.value) return songVideo.playing.value ? 'ON TV' : 'PAUSE'
+    if (looking.value) return 'SEARCH'
     if (previewing.value) return PREVIEW_LCD[pv.value]
     if (view.value > 0) return `TR${String(view.value + 1).padStart(2, '0')} ${ago(shown.value.uts)}`
     if (live.value) return stopped.value ? 'PAUSE' : '> PLAY'
@@ -109,9 +124,28 @@ export function useDeck() {
     }, SHUTTLE_MS)
   }
 
+  // the preview first; without one, the whole song on the mini player
+  async function start(song: Track) {
+    const k = songKey(song)
+    if (songVideo.song.value === k) {
+      if (!songVideo.playing.value) songVideo.toggle()
+      return
+    }
+    songVideo.close()
+    looking.value = false
+    await preview.play(song)
+    const missing = () => preview.key.value === k && pv.value === 'missing'
+    if (!missing()) return
+    looking.value = true
+    const id = await findVideo(song)
+    if (!missing()) return
+    looking.value = false
+    if (id) songVideo.open(song, id)
+  }
+
   function press(key: Key) {
     sfx.tape()
-    const wasPlaying = previewing.value && (pv.value === 'playing' || pv.value === 'loading')
+    const wasPlaying = onVideo.value ? songVideo.playing.value : previewing.value && (pv.value === 'playing' || pv.value === 'loading')
     tapped.value = key
     if (key === 'rew' || key === 'ff') shuttleFx(key === 'rew' ? -1 : 1)
     else {
@@ -122,13 +156,15 @@ export function useDeck() {
 
     if (key === 'play') {
       stopped.value = false
-      if (shown.value) void preview.play(shown.value)
+      if (shown.value) void start(shown.value)
     } else if (key === 'stop') {
-      if (wasPlaying) preview.pause()
+      if (onVideo.value) {
+        if (wasPlaying) songVideo.toggle()
+      } else if (wasPlaying) preview.pause()
       else stopped.value = !stopped.value
     } else {
       view.value = key === 'ff' ? Math.max(0, view.value - 1) : Math.min(tracks.value.length - 1, view.value + 1)
-      if (wasPlaying && shown.value) void preview.play(shown.value)
+      if (wasPlaying && shown.value) void start(shown.value)
     }
   }
 
@@ -136,7 +172,7 @@ export function useDeck() {
     sfx.tape()
     shuttleFx(i < view.value ? 1 : -1)
     view.value = i
-    if (shown.value) void preview.play(shown.value)
+    if (shown.value) void start(shown.value)
   }
 
   async function fullSong() {
@@ -166,6 +202,8 @@ export function useDeck() {
     view,
     shown,
     previewing,
+    onVideo,
+    looking,
     pv,
     offline,
     playingKey,

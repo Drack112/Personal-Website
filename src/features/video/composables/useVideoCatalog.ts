@@ -146,7 +146,7 @@ const fixed: Category[] = [
   },
 ]
 
-function requestsCategory(): Category {
+export function requestsCategory(): Category {
   return {
     id: 'requests',
     group: 'WALKMAN',

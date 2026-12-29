@@ -1,5 +1,6 @@
-import type { VercelRequest, VercelResponse } from '../shared/vercel'
-import type { ApiError, VideoMatch } from '../shared/api'
+/// <reference types="node" />
+import type { VercelRequest, VercelResponse } from '../shared/vercel.js'
+import type { ApiError, VideoMatch } from '../shared/api.js'
 
 const SEARCH = 'https://www.googleapis.com/youtube/v3/search'
 

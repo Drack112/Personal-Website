@@ -1,5 +1,6 @@
-import type { ApiError, RecentTracks, TopArtists, Track } from '../../shared/api'
-import type { VercelRequest, VercelResponse } from '../../shared/vercel'
+/// <reference types="node" />
+import type { ApiError, RecentTracks, TopArtists, Track } from '../../shared/api.js'
+import type { VercelRequest, VercelResponse } from '../../shared/vercel.js'
 
 const API = 'https://api.listenbrainz.org/1'
 const WEEK_S = 7 * 24 * 60 * 60

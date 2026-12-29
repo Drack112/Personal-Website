@@ -1,11 +1,11 @@
-// TSConfig for the Vercel functions in api/ (Node.js), checked by `npm run type-check`.
+// TSConfig for the Vercel functions in api/ (Node.js), checked by `pnpm type-check` with the same module rules Vercel uses.
 // Vercel compiles them itself; nothing is emitted from here.
 {
   "extends": "@tsconfig/node24/tsconfig.json",
   "include": ["api/**/*", "shared/**/*"],
   "compilerOptions": {
-    "module": "preserve",
-    "moduleResolution": "bundler",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "types": ["node"],
     "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": true,

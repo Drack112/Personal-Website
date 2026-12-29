@@ -18,7 +18,7 @@ import TapeCuts from './TapeCuts.vue'
 
 const KEY_LABELS: Record<Key, string> = {
   rew: 'Rewind: older track',
-  play: 'Play a 30-second preview',
+  play: 'Play a preview, or the video when there is none',
   ff: 'Fast forward: newer track',
   stop: 'Pause',
 }
@@ -28,6 +28,8 @@ const {
   view,
   shown,
   previewing,
+  onVideo,
+  looking,
   pv,
   offline,
   playingKey,
@@ -101,7 +103,9 @@ const spot = (r: { x: number; y: number; w: number; h: number }) => place(r, L.v
 
       <div class="actions">
         <p class="hint">
-          <template v-if="previewing && pv === 'missing'">no preview for this one, try the full song</template>
+          <template v-if="onVideo">no preview for this one, full song on the mini player</template>
+          <template v-else-if="looking">no preview, looking for the video...</template>
+          <template v-else-if="previewing && pv === 'missing'">no preview for this one, try the full song</template>
           <template v-else>pick a song on the J-card for a 30s preview</template>
         </p>
         <BevelButton variant="orange" small :icon="nf.tv" :disabled="!shown || sending" @click="fullSong">
